@@ -22,6 +22,10 @@ class ProviderError(Exception):
         self.retry_after = retry_after
 
 
+class CutShort(ProviderError):
+    pass
+
+
 _cooldown: dict[str, float] = {}
 _strikes: dict[str, int] = {}
 
@@ -34,6 +38,8 @@ def parse_retry_after(body: str) -> float | None:
 
 
 def bench(key: str, error: Exception) -> None:
+    if isinstance(error, CutShort):
+        return
     strikes = _strikes.get(key, 0) + 1
     _strikes[key] = strikes
     if isinstance(error, ProviderError) and error.status == 429 and key.startswith("groq:") and error.retry_after:
@@ -127,18 +133,23 @@ class Gemini:
 
     async def turn(self) -> AsyncIterator[tuple[str, Any]]:
         parts: list[dict[str, Any]] = []
+        finished = False
         body = {**self.base, "contents": self.contents}
         if self.plain:
             body.pop("tools", None)
         async for chunk in _post_stream(GEMINI_URL.format(model=self.model), {"x-goog-api-key": self.key}, body, {"alt": "sse"}, "Gemini", self.retries):
             data = json.loads(chunk)
+            finished = finished or bool((data.get("promptFeedback") or {}).get("blockReason"))
             for candidate in data.get("candidates", [])[:1]:
+                finished = finished or bool(candidate.get("finishReason"))
                 for part in candidate.get("content", {}).get("parts", []):
                     parts.append(part)
                     if "functionCall" in part:
                         yield "call", Call(name=part["functionCall"]["name"], args=part["functionCall"].get("args") or {})
                     elif part.get("text") and not part.get("thought"):
                         yield "text", part["text"]
+        if not finished:
+            raise CutShort(f"{self.label} stopped before the end")
         self.contents.append({"role": "model", "parts": parts or [{"text": ""}]})
 
     def add_results(self, calls: list[Call], results: list[dict[str, Any]]) -> None:
@@ -189,11 +200,13 @@ class OpenAICompatible:
     async def turn(self) -> AsyncIterator[tuple[str, Any]]:
         text = ""
         slots: dict[int, dict[str, str]] = {}
+        finished = False
         async for chunk in _post_stream(self.url, self.headers(), self.payload(), None, self.title, self.retries):
             data = json.loads(chunk)
             if data.get("error"):
                 raise ProviderError(f"{self.title} error: {data['error']}")
             for choice in data.get("choices", [])[:1]:
+                finished = finished or bool(choice.get("finish_reason"))
                 delta = choice.get("delta") or {}
                 if delta.get("content"):
                     text += delta["content"]
@@ -204,6 +217,8 @@ class OpenAICompatible:
                     fn = tc.get("function") or {}
                     slot["name"] += fn.get("name") or ""
                     slot["arguments"] += fn.get("arguments") or ""
+        if not finished:
+            raise CutShort(f"{self.title} stopped before the end")
         ordered = [slots[i] for i in sorted(slots)]
         for i, slot in enumerate(ordered):
             slot["id"] = slot["id"] or f"call_{len(self.messages)}_{i}"

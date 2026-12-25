@@ -430,6 +430,9 @@ async def title(question: str, answer: str) -> str | None:
     return clean_title(raw)
 
 
+CUT_RETRIES = 2
+
+
 async def _chat_live(message: str, history: list[dict[str, str]], ctx: tools.ChatContext) -> AsyncIterator[dict[str, Any]]:
     chain = providers.available(ctx.language)
     wait = providers.soonest_free()
@@ -439,7 +442,11 @@ async def _chat_live(message: str, history: list[dict[str, str]], ctx: tools.Cha
         chain = providers.available(ctx.language)
     system = system_prompt(ctx)
     failures: list[str] = []
-    for index, (provider_cls, model) in enumerate(chain):
+    attempts = [(index, entry, attempt) for index, entry in enumerate(chain) for attempt in range(CUT_RETRIES + 1)]
+    given_up: set[int] = set()
+    for index, (provider_cls, model), attempt in attempts:
+        if index in given_up:
+            continue
         backup_exists = index < len(chain) - 1
         provider = provider_cls(model, system, history, message, retries=[] if backup_exists else [1.5, 3.0])
         emitted = False
@@ -459,6 +466,10 @@ async def _chat_live(message: str, history: list[dict[str, str]], ctx: tools.Cha
             if emitted:
                 yield _event("reset")
             ctx.cards.clear()
+            if isinstance(exc, providers.CutShort) and attempt < CUT_RETRIES:
+                yield _event("status", text="Answer was cut off, asking again", tool="fallback", args={})
+                continue
+            given_up.add(index)
             if backup_exists:
                 yield _event("status", text=f"{provider.label} busy, switching model", tool="fallback", args={})
     if not chain and providers.chain():

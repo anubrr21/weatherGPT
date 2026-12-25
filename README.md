@@ -14,6 +14,7 @@ You can ask it questions by text or voice in 13 Indian languages, get warnings o
 **Ask in your own language**
 - A chat assistant that answers from live data rather than from memory. It can look up forecasts, warnings, climate records, air quality, sea state, airport reports, cyclones, lightning, trips and forecast accuracy, and it quotes IMD and NDMA documents for official guidance.
 - Text or voice, in English, Hindi, Bengali, Telugu, Tamil, Marathi, Gujarati, Kannada, Malayalam, Odia, Punjabi, Assamese and Urdu. Speech recognition for the Indian languages and text-to-speech run on the server.
+- A guided tour on first opening: choose a language, then a spoken and written walk through every screen. It can be paused, muted, continued later or replayed from the profile.
 
 **Warnings that come to you**
 - Push notifications for official warnings, cyclones approaching a saved place, rain starting soon, thunderstorms, lightning nearby, heat, wind, fog and a morning briefing, written in the user's language.

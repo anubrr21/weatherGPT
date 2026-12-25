@@ -57,7 +57,7 @@ import {
   type SitesResult,
 } from '../../lib/logistics'
 import type { Place } from '../../lib/types'
-import Markdown from '../Markdown'
+import Answer from '../Answer'
 import PdfButton from '../PdfButton'
 import PlaceInput from '../trip/PlaceInput'
 import './logistics.css'
@@ -480,7 +480,7 @@ function ShipmentPanel({ place, options, onAsk, onSave }: { place: Place | null;
                 <Loader2 size={13} className="spin" /> Writing the detailed briefing…
               </p>
             )}
-            {brief && <Markdown text={brief.text} />}
+            {brief && <Answer text={brief.text} />}
             {!briefing && !brief && <p className="lg-note">The written briefing is unavailable right now; the figures on this page are complete without it.</p>}
           </section>
 

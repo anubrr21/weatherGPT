@@ -8,7 +8,7 @@ import { speak, speakableFromMarkdown, splitSpeak, stopSpeaking, useListen } fro
 import DataCard from './cards'
 import ChatHistory from './ChatHistory'
 import Logo from './Logo'
-import Markdown from './Markdown'
+import Answer from './Answer'
 import './chat.css'
 
 interface Props {
@@ -269,7 +269,7 @@ export default function Chat({
               {m.cards.map((c, i) => (
                 <DataCard key={i} card={c} />
               ))}
-              {display && <Markdown text={display.replace(/^(#{1,4} )(?:#{1,4} )+/gm, '$1')} />}
+              {display && <Answer text={display} />}
               {m.pending && !display && m.steps.length === 0 && <Loader2 className="spin" size={18} />}
               {m.error && <p className="msg-error">{m.error}</p>}
               <div className="msg-actions">

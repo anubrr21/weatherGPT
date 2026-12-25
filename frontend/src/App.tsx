@@ -22,6 +22,7 @@ import ProfileSheet from './components/ProfileSheet'
 import RadarGate from './components/RadarGate'
 import SkyCanvas from './components/SkyCanvas'
 import TimeDial from './components/TimeDial'
+import Tour from './components/tour/Tour'
 import { api, streamChat, type Health } from './lib/api'
 import { placeLabel } from './lib/format'
 import { PlaceContext } from './lib/placeContext'
@@ -33,6 +34,7 @@ import { RESUME_MS, loadChats, needsName, newChatId, storeChats, upsertChat, typ
 import { loadDataMode, saveDataMode, useConnection, type DataMode } from './lib/connection'
 import { offlineAnswer, withCache } from './lib/offline'
 import type { TripResult } from './lib/trip'
+import { firstOpening, type TourStop } from './lib/tour'
 import { unlockAudio } from './lib/voice'
 import { keepWebPush } from './lib/webpush'
 import { momentAt, skyFor } from './lib/sky'
@@ -114,6 +116,8 @@ export default function App() {
   const [toasts, setToasts] = useState<Toast[]>([])
   const toastTargets = useRef(new Map<string, () => void>())
   const [bellOpen, setBellOpen] = useState(false)
+  const [touring, setTouring] = useState(() => !opened.chat && !opened.view && firstOpening())
+  const tourBack = useRef<(() => boolean) | null>(null)
   const [focusNotice, setFocusNotice] = useState<number | null>(null)
   const [notifyPrefs, setNotifyPrefs] = useState<NotifyPrefs>(loadPrefs)
   const [dataMode, setDataModeState] = useState<DataMode>(loadDataMode)
@@ -127,6 +131,17 @@ export default function App() {
   const setView = (next: View) => {
     setViewState(next)
     save({ view: next })
+  }
+  const goToStop = ({ view: next, panel }: TourStop) => {
+    setViewState(next)
+    setChatOpen(panel === 'chat')
+    setSearchOpen(panel === 'search')
+    setProfileOpen(panel === 'profile')
+    setBellOpen(panel === 'bell')
+  }
+  const changeLanguage = (code: string) => {
+    setLanguage(code)
+    save({ language: code })
   }
   const setDataMode = (mode: DataMode) => {
     saveDataMode(mode)
@@ -290,6 +305,7 @@ export default function App() {
 
   const nativeRef = useRef<{ back: () => boolean; tap: (tap: AlertTap) => void | Promise<void> }>({ back: () => false, tap: () => undefined })
   nativeRef.current.back = () => {
+    if (tourBack.current) return tourBack.current()
     if (searchOpen) setSearchOpen(false)
     else if (bellOpen) setBellOpen(false)
     else if (profileOpen) setProfileOpen(false)
@@ -621,10 +637,7 @@ export default function App() {
             busy={busy}
             language={language}
             llm={llm}
-            onLanguage={(code) => {
-              setLanguage(code)
-              save({ language: code })
-            }}
+            onLanguage={changeLanguage}
             onSend={(t) => send(t)}
             onStop={() => abortRef.current?.abort()}
             onCollapse={() => setChatOpen(false)}
@@ -653,7 +666,20 @@ export default function App() {
           }}
         />
 
-        <InstallPrompt ready={Boolean(fc) || Boolean(loadError)} hidden={chatOpen || searchOpen || profileOpen || bellOpen} />
+        <InstallPrompt ready={Boolean(fc) || Boolean(loadError)} hidden={touring || chatOpen || searchOpen || profileOpen || bellOpen} />
+
+        <Tour
+          language={language}
+          role={profile.role}
+          neural={Boolean(llm?.neural_voice)}
+          auto={touring}
+          backRef={tourBack}
+          onLanguage={changeLanguage}
+          onRole={(role) => setProfile((prev) => ({ ...prev, role }))}
+          onGo={goToStop}
+          onActive={setTouring}
+          onAsk={() => setChatOpen(true)}
+        />
 
         {profileOpen && (
           <ProfileSheet
@@ -677,6 +703,7 @@ export default function App() {
 
         {searchOpen && (
           <LocationSearch
+            quiet={touring}
             saved={profile.places}
             current={place && place.name !== 'Locating…' ? place : null}
             onToggleSave={(p) =>
