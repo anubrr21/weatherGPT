@@ -29,7 +29,7 @@ LEADS = (1, 2)
 RAIN_CODES = ("RA", "DZ", "SH", "TS", "GR", "GS")
 RAIN_MM = 0.2
 _obs_cache = TTLCache(ttl_s=3 * 3600)
-_run_cache = TTLCache(ttl_s=3 * 3600)
+_run_cache = TTLCache(ttl_s=3 * 3600, stale_s=3 * 3600)
 _card_cache = TTLCache(ttl_s=3 * 3600)
 
 

@@ -275,9 +275,12 @@ def chain() -> list[tuple[type, str]]:
     return ordered
 
 
-def available() -> list[tuple[type, str]]:
+def available(language: str = "en") -> list[tuple[type, str]]:
     global _rotation
     ready = [(cls, model) for cls, model in chain() if not cooling(f"{cls.name}:{model}")]
+    if language != "en":
+        preferred = get_settings().indic_provider
+        return sorted(ready, key=lambda item: item[0].name != preferred)
     if not get_settings().spread_load or len(ready) < 2:
         return ready
     fast = {n.strip() for n in get_settings().spread_providers.split(",") if n.strip()}

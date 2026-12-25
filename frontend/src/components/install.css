@@ -1,0 +1,144 @@
+.install-sheet {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 58;
+  width: min(420px, calc(100vw - 24px));
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 64px 1fr 32px;
+  gap: 14px;
+  align-items: start;
+  padding: 18px;
+  border-radius: 24px;
+  border: 1px solid var(--line-2);
+  background: #0f1530;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.6);
+  animation: install-up 0.45s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+.install-sheet img {
+  display: block;
+  border-radius: 15px;
+}
+
+.install-copy h2 {
+  margin: 2px 0 4px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.install-copy p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+
+.install-close {
+  width: 32px;
+  height: 32px;
+}
+
+.install-sheet ol {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 12px 14px;
+  list-style: none;
+  counter-reset: step;
+  display: grid;
+  gap: 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 13.5px;
+}
+
+.install-sheet li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 10px;
+}
+
+.install-sheet li::before {
+  content: counter(step);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 179, 92, 0.18);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.install-sheet li svg {
+  vertical-align: -3px;
+  color: var(--accent-2);
+}
+
+.install-problem {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 13px;
+  color: var(--severe);
+}
+
+.install-row {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.install-row button {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.install-later {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.install-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--accent);
+  color: #1b1206;
+}
+
+@media (max-width: 999px) {
+  .install-sheet {
+    left: 12px;
+    right: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    width: auto;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .install-row button {
+    flex: 1;
+    justify-content: center;
+  }
+}
+
+@keyframes install-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .install-sheet {
+    animation: none;
+  }
+}

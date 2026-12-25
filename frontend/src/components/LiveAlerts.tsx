@@ -1,6 +1,7 @@
 import { Bell, BellRing, CheckCheck, MapPin, MessageSquareText, Radar, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { SEVERITY_TONE } from '../lib/format'
+import { askToInstall, useInstallMethod } from '../lib/install'
 import type { LiveState } from '../lib/live'
 import { isNative, notificationPermission, requestNotificationPermission, type Permission } from '../lib/native'
 import { timeAgo, type Notice, type NoticeKind } from '../lib/notices'
@@ -9,7 +10,7 @@ type Tab = 'all' | 'warnings' | 'rain' | 'briefing'
 
 const TABS: { id: Tab; label: string; kinds: NoticeKind[] | null }[] = [
   { id: 'all', label: 'All', kinds: null },
-  { id: 'warnings', label: 'Warnings', kinds: ['official', 'heavy_rain', 'heat', 'wind', 'fog'] },
+  { id: 'warnings', label: 'Warnings', kinds: ['official', 'cyclone', 'lightning', 'heavy_rain', 'heat', 'wind', 'fog'] },
   { id: 'rain', label: 'Rain', kinds: ['rain_soon', 'storm'] },
   { id: 'briefing', label: 'Briefings', kinds: ['briefing'] },
 ]
@@ -32,6 +33,7 @@ interface Props {
 
 export function LiveBell({ state, notices, unread, open, focus, onOpenChange, onSeen, onMarkAll, onAsk, onRadar, onGo }: Props) {
   const [permission, setPermission] = useState<Permission>('unsupported')
+  const installMethod = useInstallMethod()
   const [tab, setTab] = useState<Tab>('all')
   const [expanded, setExpanded] = useState<number | null>(null)
 
@@ -83,6 +85,17 @@ export function LiveBell({ state, notices, unread, open, focus, onOpenChange, on
               <X size={16} />
             </button>
           </header>
+          {permission === 'unsupported' && installMethod && (
+            <button
+              className="bell-enable"
+              onClick={() => {
+                onOpenChange(false)
+                askToInstall()
+              }}
+            >
+              Install WeatherGPT to get notifications here
+            </button>
+          )}
           {permission !== 'granted' && permission !== 'unsupported' && (
             <button
               className="bell-enable"
@@ -92,10 +105,10 @@ export function LiveBell({ state, notices, unread, open, focus, onOpenChange, on
               {permission === 'denied'
                 ? isNative
                   ? 'Notifications are off for WeatherGPT in Android settings'
-                  : 'Desktop notifications are blocked in browser settings'
+                  : 'Notifications are blocked in your browser settings'
                 : isNative
                   ? 'Turn on warning notifications'
-                  : 'Turn on desktop notifications'}
+                  : 'Turn on notifications'}
             </button>
           )}
           <nav className="bell-tabs" role="tablist">

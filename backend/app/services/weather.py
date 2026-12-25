@@ -1,10 +1,11 @@
 import asyncio
 import math
 import re
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 from statistics import mean
 from typing import Any
 
+from app import clock
 from app.services.http import TTLCache, coord_key, get_retry
 from app.services.wmo import compass, describe
 
@@ -40,11 +41,11 @@ DAILY_VARS = [
     "uv_index_max", "sunrise", "sunset", "shortwave_radiation_sum", "et0_fao_evapotranspiration",
 ]
 
-_forecast_cache = TTLCache(ttl_s=600)
+_forecast_cache = TTLCache(ttl_s=600, stale_s=3 * 3600)
 _geo_cache = TTLCache(ttl_s=86400, max_items=2048)
-_air_cache = TTLCache(ttl_s=1800)
+_air_cache = TTLCache(ttl_s=1800, stale_s=3 * 3600)
 _climate_cache = TTLCache(ttl_s=86400 * 3, max_items=256)
-_marine_cache = TTLCache(ttl_s=1800)
+_marine_cache = TTLCache(ttl_s=1800, stale_s=3 * 3600)
 _metar_cache = TTLCache(ttl_s=300)
 
 
@@ -250,7 +251,7 @@ def _trend_per_decade(xs: list[int], ys: list[float]) -> float | None:
 
 
 async def climate(lat: float, lon: float, month: int | None = None, start_year: int = 1991) -> dict[str, Any]:
-    today = date.today()
+    today = clock.now().date()
     month = month or today.month
     end = today - timedelta(days=7)
 

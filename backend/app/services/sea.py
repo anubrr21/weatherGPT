@@ -22,7 +22,7 @@ COMPASS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "
 SEA_WORDS = re.compile(r"fisher|cyclon|depression|squall|high wave|swell|surge|rough sea|sea condition|tidal", re.I)
 NEW_MOON = datetime(2000, 1, 6, 18, 14, tzinfo=timezone.utc)
 SYNODIC = 29.530588853
-_cache = TTLCache(ttl_s=1800)
+_cache = TTLCache(ttl_s=1800, stale_s=3 * 3600)
 
 
 def compass(deg: float | None) -> str | None:

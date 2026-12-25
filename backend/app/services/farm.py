@@ -14,7 +14,7 @@ HOURLY = (
 DAILY = "temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,et0_fao_evapotranspiration,sunshine_duration,wind_gusts_10m_max"
 PAST_DAYS = 7
 AHEAD_DAYS = 7
-_cache = TTLCache(ttl_s=1800)
+_cache = TTLCache(ttl_s=1800, stale_s=3 * 3600)
 
 DISEASES: list[dict[str, Any]] = [
     {"id": "rice_blast", "crops": ["paddy"], "name": "Rice blast", "temp": (20, 28), "wet": (8, 12), "source": "IRRI Rice Knowledge Bank",

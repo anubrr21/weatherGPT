@@ -8,7 +8,9 @@ __pycache__/
 eval_languages_results.json
 backend/models/
 backend/knowledge/raw/
-backend/data/
+backend/data/*.db*
+backend/data/cyclones/*.csv
+backend/data/rail/*.pbf
 google-services.json
 backend/secrets/
 *-firebase-adminsdk-*.json

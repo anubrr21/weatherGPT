@@ -45,7 +45,7 @@ HELPLINES = [{"number": "1070", "label": "State emergency operations centre"}, {
 
 _live_cache = TTLCache(ttl_s=600)
 _outlook_cache = TTLCache(ttl_s=1800)
-_local_cache = TTLCache(ttl_s=900)
+_local_cache = TTLCache(ttl_s=900, stale_s=3 * 3600)
 
 
 def grade(kt: float | None) -> dict[str, Any] | None:

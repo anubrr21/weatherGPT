@@ -23,8 +23,8 @@ UA = "WeatherGPT/0.1 (non-commercial research prototype)"
 WORDS = ("lightning", "thunder", "hail", "squall", "dust storm", "duststorm")
 NEAR_KM = 10
 _polygon_cache = TTLCache(ttl_s=6 * 3600, max_items=2048)
-_risk_cache = TTLCache(ttl_s=1200)
-_outlook_cache = TTLCache(ttl_s=900)
+_risk_cache = TTLCache(ttl_s=1200, stale_s=3 * 3600)
+_outlook_cache = TTLCache(ttl_s=900, stale_s=3 * 3600)
 
 
 def lzw_decode(data: str) -> str:
@@ -341,7 +341,7 @@ async def notify() -> dict[str, int]:
             body_en = f"{len(close)} lightning strikes within {NEAR_KM} km in the last 10 minutes, the nearest {nearest['km']:.0f} km {bearing_word((place['lat'], place['lon']), (nearest['lat'], nearest['lon']))}. Go indoors now and stay in for 30 minutes after the last thunder."
             for client in place["clients"]:
                 pref = prefs.get(client)
-                if pref and pref.kinds and "lightning" not in pref.kinds and "storm" not in pref.kinds:
+                if pref and pref.kinds and "lightning" not in pref.kinds:
                     continue
                 language = pref.language if pref else "en"
                 title, body = (title_en, body_en) if language == "en" else (await phone.say(title_en, language), await phone.say(body_en, language))

@@ -1,3 +1,4 @@
+import asyncio
 import hashlib
 import json
 import logging
@@ -18,7 +19,7 @@ log = logging.getLogger("weathergpt.smart")
 
 SEVERITY = {"Info": 0, "Minor": 1, "Moderate": 2, "Severe": 3, "Extreme": 4}
 URGENT = {"Severe", "Extreme"}
-ALL_KINDS = ("official", "rain_soon", "storm", "heavy_rain", "heat", "wind", "fog", "briefing")
+ALL_KINDS = ("official", "cyclone", "lightning", "rain_soon", "storm", "heavy_rain", "heat", "wind", "fog", "briefing")
 ICON = {"lightning": "⚡", "cyclone": "🌀", "official": "⚠️", "rain_soon": "🌧️", "storm": "⛈️", "heavy_rain": "🌧️", "heat": "🌡️", "wind": "💨", "fog": "🌫️", "briefing": "☀️"}
 CHANNEL = {"lightning": "nowcast", "cyclone": "warnings", "official": "warnings", "rain_soon": "nowcast", "storm": "nowcast", "briefing": "briefing"}
 DAILY_CAP = 6
@@ -388,9 +389,15 @@ async def deliver(notices: list[Notice]) -> dict[str, int]:
         return {"created": 0, "pushed": 0}
     from app.services.fanout import fanout
     from app.services.push import push
+    from app.services.webpush import webpush
 
     payloads = [notice_payload(n) | {"client_id": n.client_id} for n in notices]
-    pushed = await push.deliver(payloads)
+    pushed: set[int] = set()
+    for result in await asyncio.gather(push.deliver(payloads), webpush.deliver(payloads), return_exceptions=True):
+        if isinstance(result, BaseException):
+            log.warning("push delivery failed: %s", result)
+        else:
+            pushed |= result
     if pushed:
         async with Session() as s:
             for n in await s.scalars(select(Notice).where(Notice.id.in_(pushed))):

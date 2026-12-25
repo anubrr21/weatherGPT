@@ -24,6 +24,7 @@ RUN useradd --system --uid 10001 --home /srv weathergpt \
     && chown weathergpt /srv/data
 COPY --from=voices /srv/models /srv/models
 COPY knowledge/chunks.jsonl knowledge/embeddings.npy knowledge/embedding_meta.json knowledge/sources.json knowledge/
+COPY --chown=weathergpt data data
 COPY app app
 USER weathergpt
 ENV ROLE=all

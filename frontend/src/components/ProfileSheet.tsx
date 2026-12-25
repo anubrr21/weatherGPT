@@ -1,8 +1,9 @@
-import { BellRing, Gauge, Lock, MapPin, Plus, Send, Trash2, X } from 'lucide-react'
+import { Download, BellRing, Gauge, Lock, MapPin, Plus, Send, Trash2, X } from 'lucide-react'
 import { useState } from 'react'
 import FamilyPhones from './FamilyPhones'
 import { CROPS, ROLES, STAGES, addPlace, removePlace } from '../lib/profile'
 import type { DataMode } from '../lib/connection'
+import { askToInstall, useInstallMethod } from '../lib/install'
 import { NOTICE_KINDS, sendTestNotice, type NotifyPrefs } from '../lib/notices'
 import type { Place, Profile } from '../lib/types'
 
@@ -20,6 +21,7 @@ interface Props {
 }
 
 export default function ProfileSheet({ profile, current, onChange, prefs, onPrefsChange, dataMode, liteReason, onDataMode, onPickPlace, onClose }: Props) {
+  const installMethod = useInstallMethod()
   const [testing, setTesting] = useState<string | null>(null)
   const toggleKind = (kind: NotifyPrefs['kinds'][number]) =>
     onPrefsChange({ ...prefs, kinds: prefs.kinds.includes(kind) ? prefs.kinds.filter((k) => k !== kind) : [...prefs.kinds, kind] })
@@ -184,6 +186,24 @@ export default function ProfileSheet({ profile, current, onChange, prefs, onPref
           </button>
           {testing && testing !== 'sending' && <p className="hint">{testing}</p>}
         </section>
+
+        {installMethod && (
+          <section>
+            <h3>
+              <Download size={14} /> WeatherGPT app
+            </h3>
+            <p className="hint">Install it on this device for one-tap opening, offline forecasts and notifications.</p>
+            <button
+              className="add-btn wide"
+              onClick={() => {
+                onClose()
+                askToInstall()
+              }}
+            >
+              <Download size={14} /> Install WeatherGPT
+            </button>
+          </section>
+        )}
 
         <FamilyPhones places={profile.places} current={current} />
 

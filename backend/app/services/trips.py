@@ -40,7 +40,7 @@ MODES: dict[str, dict[str, Any]] = {
 LEVELS = ["Low", "Moderate", "High", "Severe"]
 
 _route_cache = TTLCache(ttl_s=3600)
-_weather_cache = TTLCache(ttl_s=600)
+_weather_cache = TTLCache(ttl_s=600, stale_s=3 * 3600)
 _plan_cache = TTLCache(ttl_s=600)
 
 
@@ -351,7 +351,7 @@ async def _weather_batch(points: list[tuple[float, float]], days: int) -> list[d
     key = hashlib.sha1(json.dumps([[round(p[0], 2), round(p[1], 2)] for p in points] + [days]).encode()).hexdigest()
 
     async def load() -> list[dict[str, Any]]:
-        response = await client().get(
+        response = await get_retry(
             weather.FORECAST_URL,
             params={
                 "latitude": ",".join(f"{p[0]:.3f}" for p in points),

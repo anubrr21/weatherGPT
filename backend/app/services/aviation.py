@@ -21,7 +21,7 @@ INDIA_FIRS = ("VABF", "VIDF", "VECF", "VOMF")
 HAZARDS = {"TS": "Thunderstorms", "TURB": "Turbulence", "ICE": "Icing", "MTW": "Mountain waves", "VA": "Volcanic ash", "TC": "Tropical cyclone", "DS": "Dust storm", "SS": "Sandstorm"}
 _taf_cache = TTLCache(ttl_s=900)
 _sigmet_cache = TTLCache(ttl_s=600)
-_aloft_cache = TTLCache(ttl_s=1800)
+_aloft_cache = TTLCache(ttl_s=1800, stale_s=3 * 3600)
 
 
 @lru_cache(maxsize=1)

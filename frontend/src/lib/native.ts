@@ -5,6 +5,7 @@ import { PushNotifications } from '@capacitor/push-notifications'
 import { SplashScreen } from '@capacitor/splash-screen'
 import { StatusBar, Style } from '@capacitor/status-bar'
 import { clientId, type LiveAlert } from './live'
+import { linkWebPush, webPushActive } from './webpush'
 
 const BASE = import.meta.env.VITE_API_BASE ?? ''
 const PUSH_BUILT = import.meta.env.VITE_PUSH === '1'
@@ -22,6 +23,8 @@ export interface AlertTap {
   place: string
   lat: number
   lon: number
+  title?: string
+  body?: string
 }
 
 export interface NativeHandlers {
@@ -49,7 +52,7 @@ function numericId(text: string) {
 function toTap(data: Record<string, unknown> | undefined): AlertTap | null {
   if (!data) return null
   const alertId = typeof data.alert_id === 'string' ? data.alert_id : null
-  const noticeId = Number(data.notice_id)
+  const noticeId = data.notice_id === undefined || data.notice_id === null ? NaN : Number(data.notice_id)
   const lat = Number(data.lat)
   const lon = Number(data.lon)
   if ((!alertId && !Number.isFinite(noticeId)) || !Number.isFinite(lat) || !Number.isFinite(lon)) return null
@@ -62,6 +65,8 @@ function toTap(data: Record<string, unknown> | undefined): AlertTap | null {
     place: String(data.place ?? ''),
     lat,
     lon,
+    title: typeof data.title === 'string' ? data.title : undefined,
+    body: typeof data.body === 'string' ? data.body : undefined,
   }
 }
 
@@ -82,6 +87,7 @@ export async function requestNotificationPermission(): Promise<Permission> {
   }
   if (!('Notification' in window)) return 'unsupported'
   const result = await Notification.requestPermission()
+  if (result === 'granted') linkWebPush().catch(() => false)
   return result === 'default' ? 'prompt' : result
 }
 
@@ -104,9 +110,9 @@ export async function notifyAlert(alert: LiveAlert) {
     }).catch(() => undefined)
     return
   }
-  if (!('Notification' in window) || Notification.permission !== 'granted') return
+  if (webPushActive() || !('Notification' in window) || Notification.permission !== 'granted') return
   try {
-    const n = new Notification(title, { body: alert.alert.headline, icon: '/favicon.svg', tag: alert.alert.id })
+    const n = new Notification(title, { body: alert.alert.headline, icon: '/icons/icon-192.png', tag: alert.alert.id })
     n.onclick = () => window.focus()
   } catch {
     return
@@ -156,8 +162,25 @@ export async function promptNotificationsOnce() {
   }
 }
 
+function initWeb(handlers: NativeHandlers) {
+  const query = new URLSearchParams(window.location.search)
+  if (query.has('notice_id')) {
+    const tap = toTap(Object.fromEntries(query))
+    window.history.replaceState(null, '', '/')
+    if (tap) handlers.onAlertTap(tap)
+  }
+  if (!('serviceWorker' in navigator)) return () => undefined
+  const onMessage = (event: MessageEvent) => {
+    if (event.data?.type !== 'notice-tap') return
+    const tap = toTap(event.data.data as Record<string, unknown>)
+    if (tap) handlers.onAlertTap(tap)
+  }
+  navigator.serviceWorker.addEventListener('message', onMessage)
+  return () => navigator.serviceWorker.removeEventListener('message', onMessage)
+}
+
 export function initNative(handlers: NativeHandlers) {
-  if (!isNative) return () => undefined
+  if (!isNative) return initWeb(handlers)
   const listeners: Promise<PluginListenerHandle>[] = []
 
   StatusBar.setStyle({ style: Style.Dark }).catch(() => undefined)

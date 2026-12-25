@@ -8,6 +8,7 @@ from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import Response
 from pydantic import BaseModel, Field, ValidationError
 
+from app import clock
 from app.services import logistics, reports
 from app.services.trips import TripError
 
@@ -123,7 +124,7 @@ async def logistics_report(
     analysis: bool = Query(True, description="Include the written briefing in a shipment report."),
     site_kind: str = Query("all", pattern="^(all|port|airport|hub)$"),
 ):
-    today = datetime.now().strftime("%Y%m%d-%H%M")
+    today = clock.now().strftime("%Y%m%d-%H%M")
     if kind == "shipment":
         req = _decode(q, ShipmentIn)
         body = _payload(req)

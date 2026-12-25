@@ -14,7 +14,7 @@ HOURS = 48
 EVERY = 3
 CHUNK = 120
 VARIABLES = "temperature_2m,wind_speed_10m,wind_direction_10m,precipitation,cloud_cover,pressure_msl"
-_field_cache = TTLCache(ttl_s=3 * 3600)
+_field_cache = TTLCache(ttl_s=3 * 3600, stale_s=3 * 3600)
 _warning_cache = TTLCache(ttl_s=300)
 
 

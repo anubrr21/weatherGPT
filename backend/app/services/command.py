@@ -13,7 +13,7 @@ DATA = Path(__file__).resolve().parent.parent / "data" / "india_towns.json"
 RAIN_BANDS = [(204.5, "Extremely heavy", 4), (115.6, "Very heavy", 3), (64.5, "Heavy", 2), (15.6, "Moderate", 1), (2.5, "Light", 0), (0.0, "Dry", 0)]
 SEVERITY_SCORE = {"Extreme": 3, "Severe": 2, "Moderate": 1}
 MAX_TOWNS = 40
-_cache = TTLCache(ttl_s=1200)
+_cache = TTLCache(ttl_s=1200, stale_s=3 * 3600)
 
 
 @lru_cache(maxsize=1)

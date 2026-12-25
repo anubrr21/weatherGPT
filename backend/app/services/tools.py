@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
+from app import clock
 from app.services import advisory, knowledge
 from app.services import alerts as alert_service
 from app.services import trips, weather
@@ -95,6 +96,7 @@ def _compact_forecast(fc: dict[str, Any]) -> dict[str, Any]:
         "daily": [
             {
                 "date": d["time"],
+                "day": clock.day_name(d["time"]),
                 "condition": d["condition"]["label"],
                 "tmax_c": d["temperature_2m_max"],
                 "tmin_c": d["temperature_2m_min"],

@@ -269,7 +269,7 @@ export default function Chat({
               {m.cards.map((c, i) => (
                 <DataCard key={i} card={c} />
               ))}
-              {display && <Markdown text={display} />}
+              {display && <Markdown text={display.replace(/^(#{1,4} )(?:#{1,4} )+/gm, '$1')} />}
               {m.pending && !display && m.steps.length === 0 && <Loader2 className="spin" size={18} />}
               {m.error && <p className="msg-error">{m.error}</p>}
               <div className="msg-actions">
