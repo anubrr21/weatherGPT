@@ -1,0 +1,172 @@
+{
+  "ui": {
+    "hello": "Welcome to WeatherGPT",
+    "intro": "Let me show you around, with voice and text. I will open each screen and point at the parts that matter.",
+    "again": "Where shall we go?",
+    "quick": "The main things",
+    "all": "Everything",
+    "one": "Or just one part",
+    "stops": "{n} stops",
+    "resume": "Carry on from stop {n}",
+    "alone": "I will look around myself",
+    "language": "Change language",
+    "next": "Next",
+    "back": "Back",
+    "finish": "Finish",
+    "skip": "Skip this part",
+    "pause": "Pause the tour",
+    "end": "End the tour",
+    "of": "{a} / {b}",
+    "carry": "Carry on with the tour",
+    "done": "You are ready!",
+    "doneText": "You can take this tour again any time from your profile. Now ask your first question.",
+    "ask": "Ask a question",
+    "more": "See another part",
+    "close": "Close",
+    "voice": "Voice",
+    "hold": "Pause",
+    "play": "Play"
+  },
+  "parts": {
+    "weather": "Today's weather",
+    "chat": "Ask anything",
+    "explore": "Maps and trips",
+    "you": "Alerts and you"
+  },
+  "roles": {
+    "general": "General",
+    "farmer": "Farmer",
+    "fisher": "Fisher",
+    "aviation": "Aviation",
+    "urban": "City",
+    "disaster_manager": "Disaster management",
+    "researcher": "Researcher",
+    "logistics": "Logistics"
+  },
+  "steps": {
+    "place": [
+      "Your place",
+      "This is the place you are seeing the weather for. Tap it to change to another place."
+    ],
+    "search": [
+      "Find any village or city",
+      "Type the name of a village, town, city or district. Tap the bookmark beside a result to save it, or use your current location."
+    ],
+    "now": [
+      "The weather right now",
+      "Temperature, how hot it feels, wind, rain, humidity, sunlight strength and air pressure, all in one look."
+    ],
+    "warnings": [
+      "Official warnings",
+      "Warnings from the weather department (IMD) and the disaster authority (NDMA) for your area show here. Tap to ask what you should do."
+    ],
+    "briefing": [
+      "Tips for your day",
+      "Short, useful tips for today, such as heat, rain or a good time for your work. Tap one to ask more."
+    ],
+    "dial": [
+      "See the hours ahead",
+      "Drag the ring to any hour. The numbers and the sky change to show the weather at that time. Tap the middle to come back to now."
+    ],
+    "days": [
+      "The coming days",
+      "The highest and lowest temperature and the chance of rain for each day. Swipe sideways to see more days."
+    ],
+    "radar": [
+      "Rain near you, live",
+      "See where it is raining now. Press play to watch the last two hours, or switch to the satellite picture."
+    ],
+    "refresh": [
+      "Get the latest",
+      "Tap here to load the newest forecast and warnings. Without internet, you still see the last saved forecast."
+    ],
+    "ask": [
+      "Ask WeatherGPT",
+      "This is the heart of the app. Ask any weather question here, in your own words and your own language."
+    ],
+    "type": [
+      "Type your question",
+      "For example: will it rain tomorrow, or can I spray my crop today? Replies come with charts, and you can listen to them, copy them or ask again."
+    ],
+    "mic": [
+      "Or just speak",
+      "Tap the microphone and talk in your language. It stops when you pause, and the reply is read out to you."
+    ],
+    "reply": [
+      "Hear every reply",
+      "Turn this on and every reply is read aloud. It helps when your hands are busy."
+    ],
+    "language": [
+      "Change the language",
+      "You can change the language of replies, voice and alerts here at any time."
+    ],
+    "history": [
+      "Your old chats",
+      "All your chats are saved on this device. You can search, pin, rename, share or delete them."
+    ],
+    "tabs": [
+      "Move around the app",
+      "These tabs open each section. Swipe sideways to see all of them."
+    ],
+    "trip": [
+      "Plan a trip",
+      "Choose where you start and where you are going. You get the weather along the road at the time you will pass, safer times to leave, and places to rest."
+    ],
+    "modes": [
+      "Any way you travel",
+      "Choose car, two-wheeler, bus, train, flight or trek. The advice changes for each one."
+    ],
+    "maps": [
+      "Weather maps",
+      "See wind, temperature, rain, clouds and pressure across India. Tap the map to read the value at any point."
+    ],
+    "maptime": [
+      "Move through time",
+      "Press play or drag the slider to see how the weather will move over the next two days."
+    ],
+    "cyclones": [
+      "Cyclones",
+      "Follow cyclones in the Bay of Bengal and the Arabian Sea, see how close they may come, and see the cyclone history of your place."
+    ],
+    "lightning": [
+      "Lightning",
+      "See live lightning strikes, how far away they are, the storm risk for the next hours, and how to stay safe."
+    ],
+    "accuracy": [
+      "How right was the forecast?",
+      "We compare each forecast with what weather stations really measured, so you know which one to trust."
+    ],
+    "bell": [
+      "All your alerts",
+      "Warnings, rain starting soon and your morning briefing are kept here. Tap one to see it, open the radar or ask about it."
+    ],
+    "profile": [
+      "Your profile",
+      "Tap here to set up the app for you. Let us open it."
+    ],
+    "role": [
+      "What do you do?",
+      "Choose what fits you best. Replies, tips and alerts will match your work. You can change it later."
+    ],
+    "work": [
+      "Your own section",
+      "When you choose a role, a special tab appears here: Farm, Sea, Aviation, City, Command, Data or Logistics, with tools made for that work."
+    ],
+    "saved": [
+      "Saved places",
+      "Keep your home, your field or your family's town here. You get alerts for every saved place."
+    ],
+    "notify": [
+      "Choose your alerts",
+      "Pick the alerts you want, set the time of your morning briefing, and set quiet hours. Serious warnings always come through."
+    ],
+    "family": [
+      "Family without a smartphone",
+      "Add the number of a basic phone. After they reply YES, warnings reach them by SMS or call."
+    ],
+    "saver": [
+      "Save mobile data",
+      "On a slow network the app uses less data by itself. You can also keep this always on."
+    ]
+  }
+}

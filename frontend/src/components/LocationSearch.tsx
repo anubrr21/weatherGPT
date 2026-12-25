@@ -4,6 +4,7 @@ import { api } from '../lib/api'
 import type { Place } from '../lib/types'
 
 interface Props {
+  quiet?: boolean
   saved: Place[]
   current: Place | null
   onToggleSave: (p: Place) => void
@@ -14,13 +15,15 @@ interface Props {
 
 const same = (a: Place, b: Place) => Math.abs(a.lat - b.lat) < 0.01 && Math.abs(a.lon - b.lon) < 0.01
 
-export default function LocationSearch({ saved, current, onToggleSave, onPick, onLocate, onClose }: Props) {
+export default function LocationSearch({ quiet, saved, current, onToggleSave, onPick, onLocate, onClose }: Props) {
   const [q, setQ] = useState('')
   const [results, setResults] = useState<Place[]>([])
   const [loading, setLoading] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
 
-  useEffect(() => inputRef.current?.focus(), [])
+  useEffect(() => {
+    if (!quiet) inputRef.current?.focus()
+  }, [])
 
   useEffect(() => {
     if (q.trim().length < 2) {

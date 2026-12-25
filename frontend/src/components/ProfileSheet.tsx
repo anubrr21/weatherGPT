@@ -1,10 +1,11 @@
-import { Download, BellRing, Gauge, Lock, MapPin, Plus, Send, Trash2, X } from 'lucide-react'
+import { Download, BellRing, Compass, Gauge, Lock, MapPin, Plus, Send, Trash2, X } from 'lucide-react'
 import { useState } from 'react'
 import FamilyPhones from './FamilyPhones'
 import { CROPS, ROLES, STAGES, addPlace, removePlace } from '../lib/profile'
 import type { DataMode } from '../lib/connection'
 import { askToInstall, useInstallMethod } from '../lib/install'
 import { NOTICE_KINDS, sendTestNotice, type NotifyPrefs } from '../lib/notices'
+import { startTour } from '../lib/tour'
 import type { Place, Profile } from '../lib/types'
 
 interface Props {
@@ -43,6 +44,18 @@ export default function ProfileSheet({ profile, current, onChange, prefs, onPref
         </header>
 
         <section>
+          <button
+            className="add-btn wide"
+            onClick={() => {
+              onClose()
+              startTour()
+            }}
+          >
+            <Compass size={15} /> Take the guided tour
+          </button>
+        </section>
+
+        <section data-tour="role">
           <h3>I am a…</h3>
           <div className="chips">
             {ROLES.map((r) => (
@@ -97,7 +110,7 @@ export default function ProfileSheet({ profile, current, onChange, prefs, onPref
           </section>
         )}
 
-        <section>
+        <section data-tour="saved">
           <h3>Saved places</h3>
           <ul className="rows">
             {profile.places.map((p) => (
