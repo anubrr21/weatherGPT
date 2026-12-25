@@ -2,6 +2,8 @@ import re
 from datetime import datetime, timedelta
 from typing import Any
 
+from app import clock
+
 CROP_KC: dict[str, tuple[float, float, float]] = {
     "paddy": (1.05, 1.20, 0.90),
     "wheat": (0.40, 1.15, 0.40),
@@ -366,7 +368,7 @@ def home_insights(role: str, fc: dict[str, Any], crop: str | None = None, stage:
 
 def _fmt_day(iso: str) -> str:
     day = datetime.fromisoformat(iso[:10])
-    if day.date() == datetime.now().date():
+    if day.date() == clock.now().date():
         return "today"
     return day.strftime("%a %d %b")
 

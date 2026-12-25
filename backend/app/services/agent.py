@@ -7,6 +7,7 @@ import re
 from datetime import datetime
 from typing import Any, AsyncIterator
 
+from app import clock
 from app.config import get_settings
 from app.services import advisory, providers, tools
 
@@ -85,7 +86,8 @@ SCOPE (strict): you only help with weather, climate, meteorology, air quality, o
 
 LOCATION: the place currently shown on the user's screen is {screen}. When a question does not name a place, answer for the screen place, even if an earlier message in the conversation was about a different place. Only continue with an earlier place when the user clearly refers back to it (e.g. "and there tomorrow?").
 
-Current local date-time: {datetime.now().strftime('%A %d %B %Y, %H:%M')}. {where}.
+Current local date-time: {clock.now().strftime('%A %d %B %Y, %H:%M')} (India time). {where}.
+Calendar (always take weekday names from here, never work them out yourself): {clock.calendar()}.
 What you know about this user: {_profile_text(ctx.profile)}.
 {_trip_text(ctx.trip)}
 Rules:
@@ -237,7 +239,7 @@ def _offline_speech(name: str, result: dict[str, Any]) -> str | None:
         irr = result["irrigation"]
         if w:
             start = datetime.fromisoformat(w[0]["start"])
-            day = "today" if start.date() == datetime.now().date() else start.strftime("%A")
+            day = "today" if start.date() == clock.now().date() else start.strftime("%A")
             spray = f"The next good time to spray is {day} from {start.strftime('%I').lstrip('0')} {'in the morning' if start.hour < 12 else 'in the afternoon' if start.hour < 17 else 'in the evening'}, for about {w[0]['hours']} hours."
         else:
             spray = "There's no safe spraying window in the next two days."
@@ -429,12 +431,12 @@ async def title(question: str, answer: str) -> str | None:
 
 
 async def _chat_live(message: str, history: list[dict[str, str]], ctx: tools.ChatContext) -> AsyncIterator[dict[str, Any]]:
-    chain = providers.available()
+    chain = providers.available(ctx.language)
     wait = providers.soonest_free()
     if not chain and wait is not None and wait <= MAX_CAPACITY_WAIT_S:
         yield _event("status", text=f"Waiting {wait:.0f}s for AI capacity", tool="fallback", args={})
         await asyncio.sleep(wait + 0.5)
-        chain = providers.available()
+        chain = providers.available(ctx.language)
     system = system_prompt(ctx)
     failures: list[str] = []
     for index, (provider_cls, model) in enumerate(chain):

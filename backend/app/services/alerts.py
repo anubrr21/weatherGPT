@@ -1,4 +1,5 @@
 import asyncio
+import html
 import re
 import unicodedata
 import xml.etree.ElementTree as ET
@@ -64,7 +65,7 @@ async def _fetch_cap(link: str, guid: str, fallback_title: str, author: str | No
         return {
             "id": guid,
             "source": "IMD / NDMA SACHET (CAP)",
-            "issuer": author,
+            "issuer": author or _text(root, "cap:sender"),
             "sender": _text(root, "cap:sender"),
             "sent": _text(root, "cap:sent"),
             "event": _text(english, "cap:event"),
@@ -86,19 +87,43 @@ async def _fetch_cap(link: str, guid: str, fallback_title: str, author: str | No
     return await _cap_cache.get_or_set(guid, load)
 
 
+HTML_ITEM = re.compile(r'<a\s[^>]*href="([^"]*FetchXMLFile\?identifier=(\d+)[^"]*)"[^>]*>(.*?)</a>', re.IGNORECASE | re.DOTALL)
+
+
+def parse_feed(content: bytes) -> list[dict[str, str | None]]:
+    try:
+        channel = ET.fromstring(content).find("channel")
+    except ET.ParseError:
+        channel = None
+    if channel is not None:
+        entries = []
+        for item in channel.findall("item"):
+            link = (item.findtext("link") or "").strip()
+            if link:
+                entries.append({
+                    "link": link,
+                    "guid": (item.findtext("guid") or link).strip(),
+                    "title": (item.findtext("title") or "").strip(),
+                    "author": item.findtext("author"),
+                })
+        return entries
+    found: dict[str, dict[str, str | None]] = {}
+    for link, identifier, title in HTML_ITEM.findall(content.decode("utf-8", "replace")):
+        text = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", title)).split())
+        found.setdefault(identifier, {"link": html.unescape(link), "guid": identifier, "title": text, "author": None})
+    if not found:
+        raise ValueError("alert feed is neither RSS nor a recognised warning list")
+    return list(found.values())
+
+
 async def _load_feed() -> list[dict[str, Any]]:
     response = await client().get(get_settings().alert_feed_url, timeout=20)
     response.raise_for_status()
-    channel = ET.fromstring(response.content).find("channel")
-    items = channel.findall("item") if channel is not None else []
-    tasks = []
-    for item in items:
-        link = (item.findtext("link") or "").strip()
-        guid = (item.findtext("guid") or link).strip()
-        if not link:
-            continue
-        tasks.append(_fetch_cap(link, guid, (item.findtext("title") or "").strip(), item.findtext("author")))
+    entries = parse_feed(response.content)
+    tasks = [_fetch_cap(e["link"], e["guid"], e["title"], e["author"]) for e in entries]
     parsed = [a for a in await asyncio.gather(*tasks) if a]
+    if entries and not parsed:
+        raise RuntimeError(f"none of the {len(entries)} listed warnings could be read")
     now = datetime.now(timezone.utc)
     live = [a for a in parsed if (_parse_time(a["expires"]) or now) >= now]
     live.sort(key=lambda a: a["sent"] or "", reverse=True)

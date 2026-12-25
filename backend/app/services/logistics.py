@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from app.services import cyclones, fieldmap, providers, trips, weather
-from app.services.http import TTLCache, client
+from app.services.http import TTLCache, get_retry
 from app.services.trips import Route, TripError, bearing, cumulative, haversine
 from app.services.wmo import describe
 
@@ -165,7 +165,7 @@ LANES: list[tuple[str, str]] = [
     ("Lucknow", "Patna"), ("Kolkata", "Guwahati"), ("Mumbai", "Indore"), ("Hyderabad", "Vijayawada"),
 ]
 
-_weather_cache = TTLCache(ttl_s=1800)
+_weather_cache = TTLCache(ttl_s=1800, stale_s=3 * 3600)
 _shipment_cache = TTLCache(ttl_s=600)
 _site_cache = TTLCache(ttl_s=900, max_items=64)
 _analysis_cache = TTLCache(ttl_s=1800, max_items=128)
@@ -258,13 +258,7 @@ async def _batch(url: str, points: list[tuple[float, float]], hourly: str, days:
 
     async def load() -> list[dict[str, Any]]:
         params = {"latitude": ",".join(f"{p[0]:.3f}" for p in points), "longitude": ",".join(f"{p[1]:.3f}" for p in points), "hourly": hourly, "forecast_days": days, "timezone": "GMT"}
-        for wait in (6, 20, 0):
-            response = await client().get(url, params=params, timeout=60)
-            if response.status_code != 429 or not wait:
-                break
-            await asyncio.sleep(wait)
-        if response.status_code == 429:
-            raise TripError("The weather data service is rate-limiting requests; try again in a minute")
+        response = await get_retry(url, params=params, timeout=60)
         response.raise_for_status()
         data = response.json()
         return data if isinstance(data, list) else [data]

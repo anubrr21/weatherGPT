@@ -4,18 +4,19 @@ import math
 from datetime import timedelta
 from typing import Any
 
-from fastapi import APIRouter, Query, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, HTTPException, Query, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, select, update
 
 from app.config import get_settings
-from app.db import Alert, Device, Notice, NotifyPrefs, Observation, Session, Subscription, utcnow
+from app.db import Alert, Device, Notice, NotifyPrefs, Observation, Session, Subscription, settled, utcnow
 from app.services import alerts as alert_service
 from app.services import ingest, smart, weather, wis2
 from app.services.fanout import fanout
-from app.services.http import TTLCache, coord_key
+from app.services.http import TTLCache, coord_key, weather_usage
 from app.services.push import push
 from app.services.realtime import hub
+from app.services.webpush import allowed_endpoint, valid_keys, webpush
 
 router = APIRouter()
 
@@ -36,11 +37,15 @@ class SubscriptionIn(BaseModel):
 @router.put("/api/subscriptions")
 async def put_subscriptions(body: SubscriptionIn):
     unique = {(round(p.lat, 3), round(p.lon, 3)): p for p in body.places}
-    async with Session() as s:
-        await s.execute(delete(Subscription).where(Subscription.client_id == body.client_id))
-        for (lat, lon), p in unique.items():
-            s.add(Subscription(client_id=body.client_id, name=p.name, district=p.district, state=p.state, lat=lat, lon=lon))
-        await s.commit()
+
+    async def store() -> None:
+        async with Session() as s:
+            await s.execute(delete(Subscription).where(Subscription.client_id == body.client_id))
+            for (lat, lon), p in unique.items():
+                s.add(Subscription(client_id=body.client_id, name=p.name, district=p.district, state=p.state, lat=lat, lon=lon))
+            await s.commit()
+
+    await settled(store)
     await fanout.publish([body.client_id])
     return {"subscribed": len(unique)}
 
@@ -61,15 +66,18 @@ class ClientIn(BaseModel):
 
 @router.post("/api/devices")
 async def register_device(body: DeviceIn):
-    async with Session() as s:
-        device = await s.get(Device, body.token)
-        if device is None:
-            s.add(Device(token=body.token, client_id=body.client_id, platform=body.platform))
-        else:
-            device.client_id = body.client_id
-            device.platform = body.platform
-            device.last_seen_at = utcnow()
-        await s.commit()
+    async def store() -> None:
+        async with Session() as s:
+            device = await s.get(Device, body.token)
+            if device is None:
+                s.add(Device(token=body.token, client_id=body.client_id, platform=body.platform))
+            else:
+                device.client_id = body.client_id
+                device.platform = body.platform
+                device.last_seen_at = utcnow()
+            await s.commit()
+
+    await settled(store)
     return {"registered": True, "push": push.enabled}
 
 
@@ -83,7 +91,45 @@ async def unregister_device(body: DeviceOut):
 
 @router.post("/api/devices/test")
 async def test_push(body: ClientIn):
-    return await push.test(body.client_id)
+    native, web = await asyncio.gather(push.test(body.client_id), webpush.test(body.client_id))
+    return {"configured": native["configured"] or webpush.enabled, "sent": native["sent"] + web["sent"], "devices": native["devices"] + web["devices"]}
+
+
+class WebKeys(BaseModel):
+    p256dh: str = Field(..., min_length=80, max_length=120)
+    auth: str = Field(..., min_length=16, max_length=40)
+
+
+class WebDeviceIn(BaseModel):
+    client_id: str = Field(..., min_length=8, max_length=64)
+    endpoint: str = Field(..., min_length=20, max_length=2048)
+    keys: WebKeys
+    platform: str = Field("web", pattern="^(android|ios|desktop|web)$")
+
+
+class WebDeviceOut(BaseModel):
+    endpoint: str = Field(..., min_length=20, max_length=2048)
+
+
+@router.get("/api/push/key")
+async def push_key():
+    return {"key": webpush.public_key}
+
+
+@router.post("/api/push/subscribe")
+async def push_subscribe(body: WebDeviceIn):
+    if not webpush.enabled:
+        raise HTTPException(status_code=503, detail="Web push is not configured")
+    if not allowed_endpoint(body.endpoint) or not valid_keys(body.keys.p256dh, body.keys.auth):
+        raise HTTPException(status_code=422, detail="Not a valid browser push subscription")
+    await settled(lambda: webpush.subscribe(body.client_id, body.endpoint, body.keys.p256dh, body.keys.auth, body.platform))
+    return {"subscribed": True}
+
+
+@router.post("/api/push/unsubscribe")
+async def push_unsubscribe(body: WebDeviceOut):
+    await webpush.unsubscribe(body.endpoint)
+    return {"subscribed": False}
 
 
 class PrefsIn(BaseModel):
@@ -111,13 +157,17 @@ class TestNoticeIn(BaseModel):
 @router.put("/api/notifications/prefs")
 async def put_prefs(body: PrefsIn):
     kinds = [k for k in body.kinds if k in smart.ALL_KINDS]
-    async with Session() as s:
-        prefs = await s.get(NotifyPrefs, body.client_id) or NotifyPrefs(client_id=body.client_id)
-        prefs.language, prefs.role, prefs.crops = body.language, body.role, body.crops
-        prefs.briefing_at, prefs.quiet_from, prefs.quiet_to, prefs.kinds = body.briefing_at, body.quiet_from, body.quiet_to, kinds
-        prefs.updated_at = utcnow()
-        s.add(prefs)
-        await s.commit()
+
+    async def store() -> None:
+        async with Session() as s:
+            prefs = await s.get(NotifyPrefs, body.client_id) or NotifyPrefs(client_id=body.client_id)
+            prefs.language, prefs.role, prefs.crops = body.language, body.role, body.crops
+            prefs.briefing_at, prefs.quiet_from, prefs.quiet_to, prefs.kinds = body.briefing_at, body.quiet_from, body.quiet_to, kinds
+            prefs.updated_at = utcnow()
+            s.add(prefs)
+            await s.commit()
+
+    await settled(store)
     return {"saved": True, "kinds": kinds or list(smart.ALL_KINDS)}
 
 
@@ -206,6 +256,7 @@ async def system_status():
         **await ingest.status(),
         "fanout": fanout.status(),
         "push": push.status(),
+        "weather_requests": weather_usage(), "web_push": webpush.status(),
         "realtime": hub.stats(),
         "wis2": await wis2.subscriber.status(),
     }

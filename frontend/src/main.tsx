@@ -4,6 +4,9 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
 import Intro from './components/Intro.tsx'
+import { watchInstall } from './lib/install.ts'
+
+watchInstall()
 
 const PhoneSim = lazy(() => import('./phone/PhoneSim.tsx'))
 const simulator = window.location.pathname.replace(/\/+$/, '') === '/phone'

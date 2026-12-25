@@ -19,7 +19,7 @@ AIR_ADVICE = {
     "Very poor": "Respiratory illness is likely on prolonged exposure. Avoid outdoor exercise, wear an N95 mask outside and keep windows closed.",
     "Severe": "Affects healthy people and seriously impacts those with existing disease. Stay indoors, use an N95 mask if you must go out.",
 }
-_cache = TTLCache(ttl_s=900)
+_cache = TTLCache(ttl_s=900, stale_s=3 * 3600)
 
 
 def pm25_band(value: float | None) -> str | None:

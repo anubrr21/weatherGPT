@@ -205,7 +205,7 @@ export default function CycloneView({ place, online, onAsk }: Props) {
   }, [live, focus])
 
   const tracks = useMemo<HistoryTrack[]>(() => {
-    if (!history) return []
+    if (!history?.available) return []
     const names = new Map(history.storms.map((s) => [s.sid, `${stormLabel(s.name, s.start, s.peak)} ${s.season} · closest ${s.closest_km} km`]))
     return Object.entries(history.tracks)
       .filter(([sid]) => allTracks || sid === picked)

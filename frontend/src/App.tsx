@@ -5,6 +5,7 @@ import Chat from './components/Chat'
 import DayStrip from './components/DayStrip'
 import Hud from './components/Hud'
 import InsightStrip from './components/InsightStrip'
+import InstallPrompt from './components/InstallPrompt'
 import { AlertToasts, LiveBell, type Toast } from './components/LiveAlerts'
 import Logo, { LogoMark, Wordmark } from './components/Logo'
 import LocationSearch from './components/LocationSearch'
@@ -33,6 +34,7 @@ import { loadDataMode, saveDataMode, useConnection, type DataMode } from './lib/
 import { offlineAnswer, withCache } from './lib/offline'
 import type { TripResult } from './lib/trip'
 import { unlockAudio } from './lib/voice'
+import { keepWebPush } from './lib/webpush'
 import { momentAt, skyFor } from './lib/sky'
 import type { AlertsBundle, ChatEvent, Forecast, Insight, Message, Place, Profile } from './lib/types'
 
@@ -63,6 +65,14 @@ function save(patch: Saved) {
   }
 }
 
+const SHORTCUT_VIEWS: View[] = ['weather', 'trip', 'maps', 'cyclones', 'lightning', 'accuracy']
+
+function shortcut() {
+  const query = new URLSearchParams(window.location.search)
+  const view = SHORTCUT_VIEWS.find((v) => v === query.get('view'))
+  return { view, chat: query.has('chat') }
+}
+
 const uid = () => Math.random().toString(36).slice(2, 10)
 
 const INSIGHT_QUESTIONS: Record<string, (where: string) => string> = {
@@ -78,6 +88,7 @@ const INSIGHT_QUESTIONS: Record<string, (where: string) => string> = {
 
 export default function App() {
   const saved = useMemo(load, [])
+  const [opened] = useState(shortcut)
   const [place, setPlace] = useState<Place | null>(saved.place ?? null)
   const [usingDevice, setUsingDevice] = useState(!saved.place)
   const [fc, setFc] = useState<Forecast | null>(null)
@@ -85,7 +96,7 @@ export default function App() {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [hour, setHour] = useState<number | null>(null)
   const [searchOpen, setSearchOpen] = useState(false)
-  const [chatOpen, setChatOpen] = useState(false)
+  const [chatOpen, setChatOpen] = useState(opened.chat)
   const [language, setLanguage] = useState(saved.language ?? 'en')
   const [resumed] = useState(() => {
     const list = loadChats()
@@ -108,7 +119,7 @@ export default function App() {
   const [dataMode, setDataModeState] = useState<DataMode>(loadDataMode)
   const connection = useConnection(dataMode)
   const [staleAt, setStaleAt] = useState<number | null>(null)
-  const [view, setViewState] = useState<View>(saved.view ?? 'weather')
+  const [view, setViewState] = useState<View>(opened.view ?? saved.view ?? 'weather')
   const workTab = WORK_TABS[profile.role]
   const WorkIcon = WORK_ICONS[profile.role] ?? BriefcaseBusiness
   const [tripBrief, setTripBrief] = useState<Record<string, unknown> | null>(null)
@@ -290,7 +301,7 @@ export default function App() {
     if (tap.noticeId !== null) {
       await noticeFeed.refresh()
       const stub: Notice = {
-        id: tap.noticeId, kind: (tap.kind ?? 'official') as Notice['kind'], severity: 'Info', title: '', body: '', place: { name: tap.place, lat: tap.lat, lon: tap.lon },
+        id: tap.noticeId, kind: (tap.kind ?? 'official') as Notice['kind'], severity: 'Info', title: tap.title ?? '', body: tap.body ?? '', place: { name: tap.place, lat: tap.lat, lon: tap.lon },
         data: {}, created_at: new Date().toISOString(), read: false, channel: '',
       }
       const found = noticeFeed.notices.find((n) => n.id === tap.noticeId) ?? stub
@@ -313,6 +324,19 @@ export default function App() {
       setPlace({ name: tap.place, lat: tap.lat, lon: tap.lon })
     }
   }
+
+  useEffect(() => {
+    if (opened.view || opened.chat) window.history.replaceState(null, '', '/')
+  }, [])
+
+  useEffect(() => {
+    if (liveState === 'live') return keepWebPush()
+  }, [liveState === 'live'])
+
+  useEffect(() => {
+    const badge = noticeFeed.unread ? navigator.setAppBadge?.(noticeFeed.unread) : navigator.clearAppBadge?.()
+    badge?.catch(() => undefined)
+  }, [noticeFeed.unread])
 
   useEffect(() => initNative({ onBack: () => nativeRef.current.back(), onAlertTap: (t) => nativeRef.current.tap(t) }), [])
 
@@ -558,7 +582,7 @@ export default function App() {
             <>
               {loadError && (
                 <div className="ribbon severe">
-                  <span>Could not load forecast: {loadError}. Is the backend running on port 8000?</span>
+                  <span>Could not load the forecast: {loadError}. Tap refresh to try again.</span>
                 </div>
               )}
 
@@ -628,6 +652,8 @@ export default function App() {
             toastTargets.current.get(id)?.()
           }}
         />
+
+        <InstallPrompt ready={Boolean(fc) || Boolean(loadError)} hidden={chatOpen || searchOpen || profileOpen || bellOpen} />
 
         {profileOpen && (
           <ProfileSheet

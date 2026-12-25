@@ -2,6 +2,7 @@ SQLAlchemy[asyncio]==2.1.1
 aiosqlite==0.22.1
 asyncpg==0.31.0
 av==18.1.0
+bitstring==4.4.0
 cryptography==50.0.1
 fastapi==0.141.1
 httpx==0.28.1
