@@ -122,7 +122,7 @@
 
 .tour-languages .spin {
   position: absolute;
-  right: 12px;
+  inset-inline-end: 12px;
   top: calc(50% - 8px);
 }
 

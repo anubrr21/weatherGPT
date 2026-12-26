@@ -1,3 +1,4 @@
+import { uiLocale } from './i18n'
 const BASE = import.meta.env.VITE_API_BASE ?? ''
 
 export type LogiMode = 'road' | 'rail' | 'air' | 'sea'
@@ -355,9 +356,9 @@ export function span(minutes: number) {
   return `${mins} min`
 }
 
-export const when = (iso: string) => new Date(iso).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false })
-export const hourOf = (iso: string) => new Date(iso).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false })
-export const dayOf = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric' })
+export const when = (iso: string) => new Date(iso).toLocaleString(uiLocale(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false })
+export const hourOf = (iso: string) => new Date(iso).toLocaleTimeString(uiLocale(), { hour: '2-digit', minute: '2-digit', hour12: false })
+export const dayOf = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString(uiLocale(), { weekday: 'short', day: 'numeric' })
 
 const FLEET_KEY = 'weathergpt:fleet'
 const SITES_KEY = 'weathergpt:sites'

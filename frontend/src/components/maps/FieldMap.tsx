@@ -1,8 +1,11 @@
+import { uiLocale } from '../../lib/i18n'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { useEffect, useRef, useState } from 'react'
 import { SCALES, colorAt, compass, sampler, type FieldData, type FieldKey, type MapWarning } from '../../lib/maps'
 import { severityColor } from '../../lib/lightning'
+import { reportLayer } from '../../lib/reportLayer'
+import type { SkyReport } from '../../lib/reports'
 import type { Place } from '../../lib/types'
 
 const BASEMAP = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
@@ -17,6 +20,8 @@ interface Props {
   warnings: MapWarning[]
   showWarnings: boolean
   place: Place | null
+  reports: SkyReport[]
+  focus?: { lat: number; lon: number } | null
 }
 
 interface Readout {
@@ -30,9 +35,9 @@ function escape(text: string) {
 }
 
 const until = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleString('en-IN', { weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' }) : '–'
+  iso ? new Date(iso).toLocaleString(uiLocale(), { weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' }) : '–'
 
-export default function FieldMap({ data, field, frame, particles, warnings, showWarnings, place }: Props) {
+export default function FieldMap({ data, field, frame, particles, warnings, showWarnings, place, reports, focus }: Props) {
   const holder = useRef<HTMLDivElement>(null)
   const mapRef = useRef<L.Map | null>(null)
   const rasterRef = useRef<HTMLCanvasElement | null>(null)
@@ -40,6 +45,7 @@ export default function FieldMap({ data, field, frame, particles, warnings, show
   const warnLayer = useRef<L.LayerGroup | null>(null)
   const placeLayer = useRef<L.LayerGroup | null>(null)
   const stateRef = useRef({ data, field, frame, particles })
+  const showReports = useRef<((reports: SkyReport[]) => void) | null>(null)
   const redrawRef = useRef<() => void>(() => undefined)
   const [readout, setReadout] = useState<Readout | null>(null)
 
@@ -47,7 +53,7 @@ export default function FieldMap({ data, field, frame, particles, warnings, show
 
   useEffect(() => {
     if (!holder.current || mapRef.current) return
-    const map = L.map(holder.current, { zoomControl: false, minZoom: 4, maxZoom: 9, maxBounds: [[-5, 55], [45, 110]] }).setView([22, 82], 5)
+    const map = L.map(holder.current, { zoomControl: false, minZoom: 4, maxZoom: 9, maxBounds: [[-5, 55], [45, 110]] }).setView(focus ? [focus.lat, focus.lon] : [22, 82], focus ? 9 : 5)
     L.tileLayer(BASEMAP, { maxZoom: 9, className: 'radar-basemap', attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · Open-Meteo' }).addTo(map)
     L.control.zoom({ position: 'bottomright' }).addTo(map)
     const fieldPane = map.createPane('fieldPane')
@@ -63,6 +69,7 @@ export default function FieldMap({ data, field, frame, particles, warnings, show
     warnLayer.current = L.layerGroup().addTo(map)
     placeLayer.current = L.layerGroup().addTo(map)
     mapRef.current = map
+    showReports.current = reportLayer(map)
 
     let origin = L.point(0, 0)
     let seeds: { lat: number; lon: number; age: number }[] = []
@@ -213,6 +220,10 @@ export default function FieldMap({ data, field, frame, particles, warnings, show
       mapRef.current = null
     }
   }, [])
+
+  useEffect(() => {
+    showReports.current?.(reports)
+  }, [reports])
 
   useEffect(() => {
     redrawRef.current()

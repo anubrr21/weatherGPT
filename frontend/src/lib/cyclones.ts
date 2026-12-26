@@ -1,3 +1,4 @@
+import { uiLocale } from './i18n'
 const BASE = import.meta.env.VITE_API_BASE ?? ''
 
 export interface Grade {
@@ -203,9 +204,9 @@ export const STAGES = [
 ]
 
 export const ist = (iso: string) =>
-  new Date(iso).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' })
+  new Date(iso).toLocaleString(uiLocale(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' })
 
 export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
 export const stormLabel = (name: string | null, start: string | null | undefined, grade?: Grade | null) =>
-  name ?? `${grade?.label ?? 'Depression'}${start ? ` of ${new Date(start).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}` : ''}`
+  name ?? `${grade?.label ?? 'Depression'}${start ? ` of ${new Date(start).toLocaleDateString(uiLocale(), { month: 'short', year: 'numeric' })}` : ''}`

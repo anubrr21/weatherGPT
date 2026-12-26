@@ -21,6 +21,7 @@ from app.routes_work import router as work_router
 from app.routes_logistics import router as logistics_router
 from app.routes_maps import router as maps_router
 from app.routes_phone import router as phone_router
+from app.routes_reports import router as reports_router
 from app.services import advisory, agent, alerts, ingest, knowledge, lightning, local_stt, local_tts, providers, ratings, trips, voice, weather, wis2
 from app.services.fanout import fanout
 from app.services.http import close_client
@@ -57,6 +58,7 @@ app.include_router(verify_router)
 app.include_router(maps_router)
 app.include_router(work_router)
 app.include_router(logistics_router)
+app.include_router(reports_router)
 app.add_middleware(GZipMiddleware, minimum_size=800, compresslevel=6, exclude_content_types=(*DEFAULT_EXCLUDED_CONTENT_TYPES, "audio/ogg", "audio/wav"))
 app.add_middleware(
     CORSMiddleware,

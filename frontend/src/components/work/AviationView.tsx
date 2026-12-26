@@ -1,3 +1,4 @@
+import { uiLocale } from '../../lib/i18n'
 import { AlertTriangle, ArrowUp, Clock, Gauge, Layers, Loader2, MessageSquareText, Plane, PlaneLanding, RefreshCw } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { savedAgo, withCache } from '../../lib/offline'
@@ -18,7 +19,7 @@ const CATEGORY_WORDS: Record<FlightCategory, string> = {
   LIFR: 'Low instrument conditions',
 }
 const utc = (iso: string) => `${iso.slice(11, 16)}Z`
-const ist = (iso: string) => new Date(iso).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' })
+const ist = (iso: string) => new Date(iso).toLocaleTimeString(uiLocale(), { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' })
 
 export default function AviationView({ place, online, onAsk }: Props) {
   const [data, setData] = useState<AviationWorkspace | null>(null)

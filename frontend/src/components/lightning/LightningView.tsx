@@ -1,3 +1,4 @@
+import { uiLocale } from '../../lib/i18n'
 import { AlertTriangle, CloudLightning, Home, Loader2, MessageSquareText, Radio, RefreshCw, ShieldCheck, Timer, Zap } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { RISK_COLORS, RISK_LABELS, areaCentre, distanceKm, lightningApi, localHeadline, severityColor, type LightningLive, type LightningRisk } from '../../lib/lightning'
@@ -15,10 +16,10 @@ interface Props {
 const REFRESH_MS = 30000
 
 const clock = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' }) : '–'
+  iso ? new Date(iso).toLocaleTimeString(uiLocale(), { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' }) : '–'
 
 const dayClock = (iso: string) =>
-  new Date(iso).toLocaleString('en-IN', { weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' })
+  new Date(iso).toLocaleString(uiLocale(), { weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' })
 
 const issuerName = (issuer: string | null) => (issuer ?? '').replace(/^.*\(/, '').replace(/\)$/, '') || 'Official'
 
@@ -215,7 +216,7 @@ export default function LightningView({ place, online, language, onAsk }: Props)
               <span key={h.time} title={`${dayClock(h.time)} · ${RISK_LABELS[h.score]} · CAPE ${h.cape} J/kg · rain ${h.rain_prob ?? 0}%`}>
                 <i style={{ height: `${12 + h.score * 29}%`, background: h.score ? RISK_COLORS[h.score] : 'rgba(255,255,255,0.12)' }} />
                 {new Date(h.time).getUTCMinutes() === 0 && Number(new Date(h.time).toLocaleString('en-IN', { hour: 'numeric', hour12: false, timeZone: 'Asia/Kolkata' })) % 6 === 0 && (
-                  <small>{new Date(h.time).toLocaleTimeString('en-IN', { hour: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' })}</small>
+                  <small>{new Date(h.time).toLocaleTimeString(uiLocale(), { hour: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' })}</small>
                 )}
               </span>
             ))}

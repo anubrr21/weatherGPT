@@ -1,3 +1,4 @@
+import { uiLocale } from '../../lib/i18n'
 import { CloudRainWind, ExternalLink, History, Loader2, MapPin, MessageSquareText, Navigation, Phone, RefreshCw, ShieldCheck, Tornado, Waves } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
@@ -75,7 +76,7 @@ function WindChart({ local }: { local: LocalWinds }) {
       {hours.map((h, k) =>
         new Date(h.time).getUTCHours() === 18 ? (
           <text key={k} x={x(k)} y={height + 14} className="cy-chart-day" textAnchor="middle">
-            {new Date(h.time).toLocaleDateString('en-IN', { weekday: 'short', timeZone: 'Asia/Kolkata' })}
+            {new Date(h.time).toLocaleDateString(uiLocale(), { weekday: 'short', timeZone: 'Asia/Kolkata' })}
           </text>
         ) : null,
       )}
@@ -382,7 +383,7 @@ export default function CycloneView({ place, online, onAsk }: Props) {
                       <span>
                         <b>{s.name ? `${s.name} · ${s.season}` : stormLabel(null, s.start, s.peak)}</b>
                         <small>
-                          {s.closest_km} km {s.direction} · {new Date(s.closest_time).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' })} · peak {s.peak?.label ?? '–'}
+                          {s.closest_km} km {s.direction} · {new Date(s.closest_time).toLocaleDateString(uiLocale(), { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' })} · peak {s.peak?.label ?? '–'}
                           {s.landfall_km !== null && s.landfall_km <= history.radius_km ? ` · landfall ${s.landfall_km} km away` : ''}
                         </small>
                       </span>

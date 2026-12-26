@@ -1,5 +1,6 @@
 import asyncio
 import html
+import logging
 import re
 import unicodedata
 import xml.etree.ElementTree as ET
@@ -12,7 +13,9 @@ from app.services.http import TTLCache, client
 CAP_NS = {"cap": "urn:oasis:names:tc:emergency:cap:1.2"}
 SEVERITY_RANK = {"Extreme": 4, "Severe": 3, "Moderate": 2, "Minor": 1, "Unknown": 0}
 
+log = logging.getLogger("weathergpt.alerts")
 _feed_cache = TTLCache(ttl_s=300, max_items=4)
+_last_good: list[dict[str, Any]] = []
 _cap_cache = TTLCache(ttl_s=86400, max_items=4096)
 _fetch_limit = asyncio.Semaphore(12)
 
@@ -131,15 +134,23 @@ async def _load_feed() -> list[dict[str, Any]]:
     return live
 
 
+async def _load_and_keep() -> list[dict[str, Any]]:
+    live = await _load_feed()
+    _last_good[:] = live
+    return live
+
+
 async def official_alerts(fresh: bool = False) -> list[dict[str, Any]]:
     if fresh:
-        live = await _load_feed()
+        live = await _load_and_keep()
         _feed_cache.put("feed", live)
         return live
     try:
-        return await _feed_cache.get_or_set("feed", _load_feed)
-    except Exception:
-        return []
+        return await _feed_cache.get_or_set("feed", _load_and_keep)
+    except Exception as exc:
+        log.warning("warning feed unavailable, using the last good copy: %s", str(exc)[:160] or type(exc).__name__)
+        now = datetime.now(timezone.utc)
+        return [a for a in _last_good if (_parse_time(a.get("expires")) or now) >= now]
 
 
 DIRECTIONS = {"purba": "east", "paschim": "west", "uttar": "north", "dakshin": "south", "dakshina": "south", "uttara": "north", "pashchim": "west"}

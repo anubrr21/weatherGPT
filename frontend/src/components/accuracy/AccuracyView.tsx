@@ -1,3 +1,4 @@
+import { uiLocale } from '../../lib/i18n'
 import { Award, Gauge, Loader2, MessageSquareText, Plane, RefreshCw, Target } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { savedAgo, withCache } from '../../lib/offline'
@@ -61,7 +62,7 @@ function Chart({ station }: { station: VerifyStation }) {
         {time.map((t, k) =>
           t.includes('T18:00') ? (
             <text key={t} x={x(k)} y={height + 14} textAnchor="middle" className="cy-chart-day">
-              {new Date(t).toLocaleDateString('en-IN', { weekday: 'short', timeZone: 'Asia/Kolkata' })}
+              {new Date(t).toLocaleDateString(uiLocale(), { weekday: 'short', timeZone: 'Asia/Kolkata' })}
             </text>
           ) : null,
         )}
@@ -256,7 +257,7 @@ export default function AccuracyView({ place, online, onAsk }: Props) {
             <Gauge size={15} /> How this is measured
           </h3>
           <p>{card.method}</p>
-          <p className="trip-source">Updated {new Date(card.generated).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' })}. Forecasts: Open-Meteo previous-runs archive. Observations: METAR via the Iowa Environmental Mesonet.</p>
+          <p className="trip-source">Updated {new Date(card.generated).toLocaleString(uiLocale(), { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' })}. Forecasts: Open-Meteo previous-runs archive. Observations: METAR via the Iowa Environmental Mesonet.</p>
         </section>
       )}
 

@@ -1,3 +1,4 @@
+import { uiLocale } from '../../lib/i18n'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { Radar } from 'lucide-react'
@@ -149,7 +150,7 @@ export default function TripMap({ trip, selected, onSelect, lite }: Props) {
         const frames = [...data.radar.past, ...(data.radar.nowcast ?? [])]
         const latest = data.radar.past[data.radar.past.length - 1] ?? frames[frames.length - 1]
         radarRef.current = L.tileLayer(`${data.host}${latest.path}/256/{z}/{x}/{y}/4/1_1.png`, { opacity: 0.65, zIndex: 5, maxNativeZoom: 7, maxZoom: 13, attribution: 'Radar © RainViewer' }).addTo(map)
-        setRadarNote(`Radar ${new Date(latest.time * 1000).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false })} · coverage over India is partial`)
+        setRadarNote(`Radar ${new Date(latest.time * 1000).toLocaleTimeString(uiLocale(), { hour: '2-digit', minute: '2-digit', hour12: false })} · coverage over India is partial`)
       })
       .catch(() => !cancelled && setRadarNote('Radar feed unavailable right now'))
     return () => {
