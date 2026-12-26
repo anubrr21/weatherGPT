@@ -1,8 +1,9 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+import translate from './scripts/translate-plugin.mjs'
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [translate(), react()],
   server: {
     host: true,
     port: 5180,

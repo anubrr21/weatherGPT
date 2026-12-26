@@ -1,3 +1,4 @@
+import { uiLocale } from './i18n'
 import type { Message } from './types'
 
 const KEY = 'weathergpt:chats:v1'
@@ -125,5 +126,5 @@ export function ago(stamp: number) {
   const hours = Math.round(minutes / 60)
   if (hours < 24) return `${hours} h`
   const days = Math.round(hours / 24)
-  return days < 30 ? `${days} d` : new Date(stamp).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
+  return days < 30 ? `${days} d` : new Date(stamp).toLocaleDateString(uiLocale(), { day: 'numeric', month: 'short' })
 }

@@ -1,11 +1,12 @@
 import { Radar, WifiOff } from 'lucide-react'
 import { useState } from 'react'
+import type { SkyReport } from '../lib/reports'
 import type { Place } from '../lib/types'
 import RadarMap from './RadarMap'
 
-export default function RadarGate({ place, lite, online }: { place: Place; lite: boolean; online: boolean }) {
+export default function RadarGate({ place, lite, online, reports }: { place: Place; lite: boolean; online: boolean; reports: SkyReport[] }) {
   const [wanted, setWanted] = useState(false)
-  if (online && (!lite || wanted)) return <RadarMap place={place} />
+  if (online && (!lite || wanted)) return <RadarMap place={place} reports={reports} />
   return (
     <section className="radar radar-gate" aria-label="Live rain map">
       {online ? (

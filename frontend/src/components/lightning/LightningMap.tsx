@@ -1,3 +1,4 @@
+import { uiLocale } from '../../lib/i18n'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { useEffect, useRef } from 'react'
@@ -19,7 +20,7 @@ function escape(text: string) {
 }
 
 const clock = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' }) : '–'
+  iso ? new Date(iso).toLocaleTimeString(uiLocale(), { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' }) : '–'
 
 export default function LightningMap({ live, risk, place, focus, showRisk }: Props) {
   const holder = useRef<HTMLDivElement>(null)

@@ -20,7 +20,9 @@ import WorkView, { WORK_ICONS } from './components/work/WorkView'
 import { WORK_TABS } from './lib/work'
 import ProfileSheet from './components/ProfileSheet'
 import RadarGate from './components/RadarGate'
+import SkyReports from './components/reports/SkyReports'
 import SkyCanvas from './components/SkyCanvas'
+import SkyLife from './components/sky/SkyLife'
 import TimeDial from './components/TimeDial'
 import Tour from './components/tour/Tour'
 import { api, streamChat, type Health } from './lib/api'
@@ -35,7 +37,10 @@ import { loadDataMode, saveDataMode, useConnection, type DataMode } from './lib/
 import { offlineAnswer, withCache } from './lib/offline'
 import type { TripResult } from './lib/trip'
 import { firstOpening, type TourStop } from './lib/tour'
+import { setUiLanguage, useUiLanguage } from './lib/i18n'
+import { useSkyReports } from './lib/reports'
 import { unlockAudio } from './lib/voice'
+import { updateWidget } from './lib/widget'
 import { keepWebPush } from './lib/webpush'
 import { momentAt, skyFor } from './lib/sky'
 import type { AlertsBundle, ChatEvent, Forecast, Insight, Message, Place, Profile } from './lib/types'
@@ -122,6 +127,7 @@ export default function App() {
   const [notifyPrefs, setNotifyPrefs] = useState<NotifyPrefs>(loadPrefs)
   const [dataMode, setDataModeState] = useState<DataMode>(loadDataMode)
   const connection = useConnection(dataMode)
+  const { reports: skyReports, refresh: refreshReports } = useSkyReports(connection.online)
   const [staleAt, setStaleAt] = useState<number | null>(null)
   const [view, setViewState] = useState<View>(opened.view ?? saved.view ?? 'weather')
   const workTab = WORK_TABS[profile.role]
@@ -143,6 +149,10 @@ export default function App() {
     setLanguage(code)
     save({ language: code })
   }
+  const uiLanguage = useUiLanguage()
+  useEffect(() => {
+    void setUiLanguage(language)
+  }, [language])
   const setDataMode = (mode: DataMode) => {
     saveDataMode(mode)
     setDataModeState(mode)
@@ -354,6 +364,10 @@ export default function App() {
     badge?.catch(() => undefined)
   }, [noticeFeed.unread])
 
+  useEffect(() => {
+    if (place && place.name !== 'Locating…') updateWidget(place, uiLanguage)
+  }, [place, uiLanguage])
+
   useEffect(() => initNative({ onBack: () => nativeRef.current.back(), onAlertTap: (t) => nativeRef.current.tap(t) }), [])
 
   useEffect(() => {
@@ -505,6 +519,7 @@ export default function App() {
     <PlaceContext.Provider value={placeControl}>
       <div className={`app ${chatOpen ? 'chat-open' : ''}`}>
         <SkyCanvas target={sky} lite={connection.lite || !connection.online} />
+        <SkyLife sky={sky} lite={connection.lite} quiet={view !== 'weather' || chatOpen} />
 
         <main className="stage">
           <header className="topbar">
@@ -516,7 +531,7 @@ export default function App() {
                 <small>{subtitle}</small>
               </span>
             </button>
-            <button className="icon-btn glass" onClick={refresh} aria-label="Refresh">
+            <button className="icon-btn glass" onClick={refresh} data-tour="refresh" aria-label="Refresh">
               <RefreshCw size={16} />
             </button>
             <LiveBell
@@ -532,7 +547,7 @@ export default function App() {
               onRadar={radarNotice}
               onGo={goToNotice}
             />
-            <button className={`icon-btn glass ${profile.role !== 'general' ? 'active' : ''}`} onClick={() => setProfileOpen(true)} aria-label="Your profile">
+            <button className={`icon-btn glass ${profile.role !== 'general' ? 'active' : ''}`} onClick={() => setProfileOpen(true)} data-tour="profile" aria-label="Your profile">
               <UserRound size={17} />
             </button>
           </header>
@@ -571,7 +586,7 @@ export default function App() {
             </ErrorBoundary>
           ) : view === 'maps' ? (
             <ErrorBoundary label="The weather map">
-              <MapsView place={place && place.name !== 'Locating…' ? place : null} online={connection.online} lite={connection.lite} />
+              <MapsView place={place && place.name !== 'Locating…' ? place : null} online={connection.online} lite={connection.lite} reports={skyReports} />
             </ErrorBoundary>
           ) : view === 'accuracy' ? (
             <ErrorBoundary label="The accuracy view">
@@ -607,9 +622,10 @@ export default function App() {
                   <Hud fc={fc} m={moment} savedAt={staleAt} />
                   <AlertRibbon bundle={alerts} onAsk={() => send(`What weather warnings are active for ${placeLabel(place ?? FALLBACK)} right now, and what should I do?`)} />
                   <InsightStrip items={insights} onAsk={(kind) => send((INSIGHT_QUESTIONS[kind] ?? INSIGHT_QUESTIONS.day)(placeLabel(place ?? FALLBACK)))} />
+                  <SkyReports card reports={skyReports} place={place} online={connection.online} onChanged={refreshReports} />
                   <TimeDial hours={fc.hourly} selected={hour} onSelect={setHour} />
                   <DayStrip days={fc.daily} />
-                  {place && <RadarGate place={place} lite={connection.lite} online={connection.online} />}
+                  {place && <RadarGate place={place} lite={connection.lite} online={connection.online} reports={skyReports} />}
                 </>
               ) : (
                 !loadError && (
@@ -666,6 +682,8 @@ export default function App() {
           }}
         />
 
+        {!(view === 'weather' && fc && moment) && <SkyReports card={false} reports={skyReports} place={place} online={connection.online} onChanged={refreshReports} />}
+
         <InstallPrompt ready={Boolean(fc) || Boolean(loadError)} hidden={touring || chatOpen || searchOpen || profileOpen || bellOpen} />
 
         <Tour
@@ -683,6 +701,8 @@ export default function App() {
 
         {profileOpen && (
           <ProfileSheet
+          language={language}
+          onLanguage={changeLanguage}
             profile={profile}
             current={place}
             onChange={setProfile}
