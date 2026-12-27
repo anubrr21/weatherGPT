@@ -1,10 +1,11 @@
+import { uiLocale } from '../../lib/i18n'
 import { useState } from 'react'
 import { SEVERITY_TONE, placeLabel } from '../../lib/format'
 import type { AlertsBundle, Place } from '../../lib/types'
 import CardShell from './CardShell'
 
 const when = (iso?: string | null) =>
-  iso ? new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'
+  iso ? new Date(iso).toLocaleString(uiLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'
 
 export default function AlertsCard({ place, data }: { place: Place; data: AlertsBundle }) {
   const [open, setOpen] = useState<string | null>(null)

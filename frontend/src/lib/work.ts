@@ -1,3 +1,4 @@
+import { uiLocale } from './i18n'
 import type { CropEntry, Role } from './types'
 
 const BASE = import.meta.env.VITE_API_BASE ?? ''
@@ -331,7 +332,7 @@ export const dayName = (date: string, today: string) => {
   const d = new Date(`${date}T12:00:00`)
   const t = new Date(`${today}T12:00:00`)
   if (Math.round((d.getTime() - t.getTime()) / 86400000) === 1) return 'Tomorrow'
-  return d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })
+  return d.toLocaleDateString(uiLocale(), { weekday: 'short', day: 'numeric', month: 'short' })
 }
 
-export const shortDay = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString('en-IN', { weekday: 'short' })
+export const shortDay = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString(uiLocale(), { weekday: 'short' })

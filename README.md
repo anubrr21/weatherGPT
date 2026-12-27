@@ -10,8 +10,11 @@ You can ask it questions by text or voice in 13 Indian languages, get warnings o
 - Current conditions, 48 hours by the hour and 10 days ahead from a blend of GFS, ECMWF IFS and ICON, shown next to the nearest real IMD station reading.
 - Official warnings for the district, with the area they cover.
 - Rain radar and satellite rain for the last two hours.
+- A sky that moves with the weather: rain on glass, drifting fog, lightning, and optional rain, wind and thunder sounds. It turns itself down on slow phones and with reduced motion.
+- *What is it like outside?* reports: one tap tells people nearby about rain, thunder, hail, fog, strong wind or water on roads. Places are rounded to about 1 km, no name is shown, people nearby confirm or reject a report, each one is compared with the forecast, and all of them expire.
 
-**Ask in your own language**
+**In 13 languages**
+- Every screen, button and label, not only the answers.
 - A chat assistant that answers from live data rather than from memory. It can look up forecasts, warnings, climate records, air quality, sea state, airport reports, cyclones, lightning, trips and forecast accuracy, and it quotes IMD and NDMA documents for official guidance.
 - Text or voice, in English, Hindi, Bengali, Telugu, Tamil, Marathi, Gujarati, Kannada, Malayalam, Odia, Punjabi, Assamese and Urdu. Speech recognition for the Indian languages and text-to-speech run on the server.
 - A guided tour on first opening: choose a language, then a spoken and written walk through every screen. It can be paused, muted, continued later or replayed from the profile.
@@ -31,7 +34,7 @@ You can ask it questions by text or voice in 13 Indian languages, get warnings o
 - Weather at each point of the route at the time you will be there, the best time to leave, rest stops and places along the road.
 
 **Hazard tabs**
-- *Maps*: animated wind, temperature, rain, cloud and pressure over India for 48 hours, and every live warning polygon.
+- *Maps*: a 3D globe with satellite clouds from the last hours, day and night, wind you can watch move and a dive down to your place; or a flat map. Both show animated wind, temperature, rain, cloud and pressure over India for 48 hours, and every live warning polygon.
 - *Cyclones*: live storms with track, forecast cone and wind zones, closest approach to your place, cyclone history since 1980, shelters.
 - *Lightning*: official lightning and thunderstorm warning areas, live strikes, a thunderstorm outlook and safety guidance.
 - *Accuracy*: nine forecast models checked against airport observations near you.
@@ -100,6 +103,7 @@ The server runs in three roles set by `ROLE`: `api`, `worker` or `all`. See [doc
 | Cyclones | GDACS, JTWC, IMD RSMC New Delhi bulletins, IBTrACS |
 | Lightning strikes | Blitzortung.org, non-commercial use |
 | Radar and satellite rain | RainViewer, NASA GPM |
+| Globe pictures and clouds | NASA Blue Marble and Black Marble, VIIRS, Himawari (JMA) through NASA GIBS |
 | Roads, railways, towns, shelters | OpenStreetMap, OSRM, OurAirports |
 
 ## Running it
@@ -141,7 +145,7 @@ cd frontend
 npm run android:run
 ```
 
-This builds the web app, syncs the Capacitor project and installs the debug APK on a connected phone. Push notifications need your own `google-services.json` and a Firebase service account.
+This builds the web app, syncs the Capacitor project and installs the debug APK on a connected phone. It includes a resizable home screen widget with the weather now, the next hours and official warnings. Push notifications need your own `google-services.json` and a Firebase service account.
 
 ## Optional data
 
@@ -165,6 +169,10 @@ cd backend
 .venv/Scripts/pip install -r requirements-dev.txt
 .venv/Scripts/python -m pytest -q tests
 ```
+
+## Interface languages
+
+Texts are written in English in the source. `frontend/scripts/translate-plugin.mjs` finds them at build time and `frontend/src/locales/<code>.json` holds the translations, loaded only for the chosen language. A text without a translation is shown in English.
 
 ## Layout
 

@@ -49,6 +49,14 @@ class Fanout:
         if not self.listening:
             await self.dispatch(clients)
 
+    async def announce(self, event: dict[str, Any]) -> None:
+        if backend_name() == "postgresql" and self.listening:
+            async with Session() as s:
+                await s.execute(text("SELECT pg_notify(:channel, :payload)"), {"channel": CHANNEL, "payload": json.dumps({"clients": [], "event": event})})
+                await s.commit()
+        else:
+            await hub.broadcast(event)
+
     async def dispatch(self, clients: list[str] | None = None) -> int:
         from app.services.ingest import notify_client
         from app.services.smart import stream
@@ -66,9 +74,13 @@ class Fanout:
     def _on_notify(self, connection: Any, pid: int, channel: str, payload: str) -> None:
         self.received += 1
         try:
-            clients = json.loads(payload).get("clients")
+            message = json.loads(payload)
+            clients = message.get("clients")
         except ValueError:
-            clients = None
+            message, clients = {}, None
+        if message.get("event"):
+            asyncio.get_running_loop().create_task(hub.broadcast(message["event"]))
+            return
         asyncio.get_running_loop().create_task(self.dispatch(clients))
 
     async def _listen(self) -> None:

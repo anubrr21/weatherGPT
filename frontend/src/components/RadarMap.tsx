@@ -1,7 +1,10 @@
+import { uiLocale } from '../lib/i18n'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { Pause, Play, Radar, Satellite } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { reportLayer } from '../lib/reportLayer'
+import type { SkyReport } from '../lib/reports'
 import type { Place } from '../lib/types'
 
 type Mode = 'radar' | 'satellite'
@@ -53,11 +56,12 @@ function age(time: number) {
   return `${Math.floor(minutes / 60)} h ${minutes % 60} min ago`
 }
 
-export default function RadarMap({ place }: { place: Place }) {
+export default function RadarMap({ place, reports }: { place: Place; reports: SkyReport[] }) {
   const holder = useRef<HTMLDivElement>(null)
   const mapRef = useRef<L.Map | null>(null)
   const markerRef = useRef<L.CircleMarker | null>(null)
   const layersRef = useRef<L.TileLayer[]>([])
+  const showReports = useRef<((reports: SkyReport[]) => void) | null>(null)
   const [mode, setMode] = useState<Mode>('radar')
   const [source, setSource] = useState<Source | null>(null)
   const [index, setIndex] = useState(0)
@@ -74,12 +78,17 @@ export default function RadarMap({ place }: { place: Place }) {
     }).addTo(map)
     L.control.zoom({ position: 'bottomright' }).addTo(map)
     mapRef.current = map
+    showReports.current = reportLayer(map)
     markerRef.current = L.circleMarker([place.lat, place.lon], { radius: 7, color: '#ffb35c', weight: 3, fillColor: '#ff6a3d', fillOpacity: 0.9 }).addTo(map)
     return () => {
       map.remove()
       mapRef.current = null
     }
   }, [])
+
+  useEffect(() => {
+    showReports.current?.(reports)
+  }, [reports])
 
   useEffect(() => {
     mapRef.current?.setView([place.lat, place.lon], mapRef.current.getZoom())
@@ -142,7 +151,7 @@ export default function RadarMap({ place }: { place: Place }) {
             <Satellite size={13} /> Satellite · NASA
           </button>
         </div>
-        <small>{error ?? (frame ? `${new Date(frame.time * 1000).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })} · ${age(frame.time)}` : 'loading…')}</small>
+        <small>{error ?? (frame ? `${new Date(frame.time * 1000).toLocaleTimeString(uiLocale(), { hour: '2-digit', minute: '2-digit' })} · ${age(frame.time)}` : 'loading…')}</small>
         <button className="icon-btn" onClick={() => setPlaying(!playing)} aria-label={playing ? 'Pause loop' : 'Play loop'}>
           {playing ? <Pause size={15} /> : <Play size={15} />}
         </button>

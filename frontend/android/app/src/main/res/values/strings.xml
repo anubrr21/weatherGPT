@@ -4,4 +4,6 @@
     <string name="title_activity_main">WeatherGPT</string>
     <string name="package_name">in.weathergpt.app</string>
     <string name="custom_url_scheme">in.weathergpt.app</string>
+    <string name="widget_description">Weather now, the next hours and official warnings for your place</string>
+    <string name="widget_refresh">Refresh</string>
 </resources>

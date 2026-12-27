@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { STRIKE } from '../lib/ambience'
 import { rgb, skyGradient, type SkyState } from '../lib/sky'
 
 interface Cloud {
@@ -7,6 +8,36 @@ interface Cloud {
   r: number
   layer: number
   puffs: { dx: number; dy: number; r: number }[]
+  sprite: HTMLCanvasElement | null
+  look: string
+}
+
+const SPRITE = 0.5
+
+function paintCloud(c: Cloud, shade: number, alpha: number) {
+  const look = `${shade}:${alpha}`
+  if (c.sprite && c.look === look) return c.sprite
+  const half = c.r * 2.5
+  const sprite = c.sprite ?? document.createElement('canvas')
+  if (!c.sprite) sprite.width = sprite.height = Math.ceil(half * 2 * SPRITE)
+  const ctx = sprite.getContext('2d')
+  if (!ctx) return null
+  ctx.setTransform(SPRITE, 0, 0, SPRITE, 0, 0)
+  ctx.clearRect(0, 0, half * 2, half * 2)
+  for (const p of c.puffs) {
+    const px = half + p.dx
+    const py = half + p.dy
+    const cg = ctx.createRadialGradient(px, py - p.r * 0.3, p.r * 0.1, px, py, p.r)
+    cg.addColorStop(0, `rgba(${shade},${shade},${Math.min(shade + 10, 255)},${alpha})`)
+    cg.addColorStop(1, `rgba(${shade * 0.8},${shade * 0.8},${shade * 0.85},0)`)
+    ctx.fillStyle = cg
+    ctx.beginPath()
+    ctx.arc(px, py, p.r, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  c.sprite = sprite
+  c.look = look
+  return sprite
 }
 
 interface Drop {
@@ -32,7 +63,7 @@ function makeCloud(w: number, h: number, layer: number, x?: number): Cloud {
     dy: (Math.random() - 0.6) * r * 0.7,
     r: r * (0.45 + Math.random() * 0.6),
   }))
-  return { x: x ?? Math.random() * w, y: h * (0.05 + Math.random() * 0.4 + layer * 0.08), r, layer, puffs }
+  return { x: x ?? Math.random() * w, y: h * (0.05 + Math.random() * 0.4 + layer * 0.08), r, layer, puffs, sprite: null, look: '' }
 }
 
 function boltPath(x: number, h: number) {
@@ -63,16 +94,23 @@ export default function SkyCanvas({ target, lite = false }: { target: SkyState |
     let clouds: Cloud[] = []
     let drops: Drop[] = []
     let stars: Star[] = []
+    let meteor: { x: number; y: number; life: number } | null = null
+    let nextMeteor = 6 + Math.random() * 14
     let flash = 0
     let bolt: [number, number][] | null = null
     let nextStrike = 2 + Math.random() * 4
     let raf = 0
+    let slow = document.documentElement.classList.contains('slow')
+    let judged = 0
+    let seen = 0
+    let spent = 0
+    let odd = false
     let timer = 0
     let last = performance.now()
     let state: SkyState | null = null
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const dpr = Math.min(window.devicePixelRatio || 1, slow ? 1 : 2)
       w = canvas.clientWidth
       h = canvas.clientHeight
       canvas.width = w * dpr
@@ -107,8 +145,30 @@ export default function SkyCanvas({ target, lite = false }: { target: SkyState |
           }
         : to
 
+    const judge = (now: number) => {
+      const gap = now - judged
+      judged = now
+      if (slow || reduced || gap > 250) return
+      seen += 1
+      spent += gap
+      if (spent < 3000) return
+      if (seen > 20 && spent / seen > 30) {
+        slow = true
+        document.documentElement.classList.add('slow')
+        resize()
+      }
+      seen = 0
+      spent = 0
+    }
+
     const frame = (now: number) => {
-      const dt = Math.min((now - last) / 1000, 0.05)
+      judge(now)
+      odd = !odd
+      if (slow && odd && !reduced) {
+        raf = requestAnimationFrame(frame)
+        return
+      }
+      const dt = Math.min((now - last) / 1000, slow ? 0.1 : 0.05)
       last = now
       const to = targetRef.current
       if (to) state = blend(to, 1 - Math.pow(0.02, dt))
@@ -132,6 +192,29 @@ export default function SkyCanvas({ target, lite = false }: { target: SkyState |
           ctx.beginPath()
           ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2)
           ctx.fill()
+        }
+      }
+
+      if (starAlpha > 0.35 && !reduced) {
+        nextMeteor -= dt
+        if (nextMeteor <= 0) {
+          meteor = { x: w * (0.25 + Math.random() * 0.7), y: h * Math.random() * 0.25, life: 1 }
+          nextMeteor = 9 + Math.random() * 22
+        }
+        if (meteor) {
+          meteor.x -= 420 * dt
+          meteor.y += 190 * dt
+          meteor.life -= dt * 1.5
+          const tail = ctx.createLinearGradient(meteor.x, meteor.y, meteor.x + 110, meteor.y - 50)
+          tail.addColorStop(0, `rgba(255,255,255,${Math.max(0, meteor.life) * starAlpha})`)
+          tail.addColorStop(1, 'rgba(180,205,255,0)')
+          ctx.strokeStyle = tail
+          ctx.lineWidth = 1.8
+          ctx.beginPath()
+          ctx.moveTo(meteor.x, meteor.y)
+          ctx.lineTo(meteor.x + 110, meteor.y - 50)
+          ctx.stroke()
+          if (meteor.life <= 0) meteor = null
         }
       }
 
@@ -180,17 +263,9 @@ export default function SkyCanvas({ target, lite = false }: { target: SkyState |
         const base = s.rain > 0.3 ? 70 + lit * 60 : 140 + lit * 110
         const shade = Math.min(base + c.layer * 12, 255)
         const alpha = (0.35 + c.layer * 0.18) * (0.6 + s.cloud * 0.4)
-        for (const p of c.puffs) {
-          const px = c.x + p.dx
-          const py = c.y + p.dy
-          const cg = ctx.createRadialGradient(px, py - p.r * 0.3, p.r * 0.1, px, py, p.r)
-          cg.addColorStop(0, `rgba(${shade},${shade},${Math.min(shade + 10, 255)},${alpha})`)
-          cg.addColorStop(1, `rgba(${shade * 0.8},${shade * 0.8},${shade * 0.85},0)`)
-          ctx.fillStyle = cg
-          ctx.beginPath()
-          ctx.arc(px, py, p.r, 0, Math.PI * 2)
-          ctx.fill()
-        }
+        const sprite = paintCloud(c, Math.round(shade / 3) * 3, Math.round(alpha * 40) / 40)
+        const half = c.r * 2.5
+        if (sprite) ctx.drawImage(sprite, c.x - half, c.y - half, half * 2, half * 2)
       }
 
       if (s.rain > 0.02 && !s.snow) {
@@ -230,10 +305,10 @@ export default function SkyCanvas({ target, lite = false }: { target: SkyState |
 
       if (s.fog > 0.02) {
         for (let i = 0; i < 4; i++) {
-          const y = h * (0.45 + i * 0.14)
+          const y = h * (0.45 + i * 0.14) + (reduced ? 0 : Math.sin(now / 5200 + i * 1.9) * 26)
           const fg = ctx.createLinearGradient(0, y - 80, 0, y + 80)
           fg.addColorStop(0, 'rgba(210,215,225,0)')
-          fg.addColorStop(0.5, `rgba(210,215,225,${s.fog * 0.35})`)
+          fg.addColorStop(0.5, `rgba(210,215,225,${s.fog * (reduced ? 0.35 : 0.33 + 0.07 * Math.sin(now / 3700 + i * 2.3))})`)
           fg.addColorStop(1, 'rgba(210,215,225,0)')
           ctx.fillStyle = fg
           ctx.fillRect(0, y - 80, w, 160)
@@ -246,6 +321,7 @@ export default function SkyCanvas({ target, lite = false }: { target: SkyState |
           flash = 1
           bolt = Math.random() < 0.6 ? boltPath(w * (0.15 + Math.random() * 0.7), h) : null
           nextStrike = 3 + Math.random() * 7
+          window.dispatchEvent(new CustomEvent(STRIKE, { detail: bolt ? 0.6 + Math.random() * 0.4 : Math.random() * 0.5 }))
         }
       }
       if (flash > 0) {

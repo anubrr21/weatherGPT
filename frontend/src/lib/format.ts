@@ -1,3 +1,4 @@
+import { uiLocale } from './i18n'
 const STOPS: [number, [number, number, number]][] = [
   [0, [120, 170, 255]],
   [12, [110, 210, 235]],
@@ -35,11 +36,11 @@ export function hourLabel(iso: string) {
 
 export function weekday(iso: string, index: number) {
   if (index === 0) return 'Today'
-  return new Date(`${iso}T12:00:00`).toLocaleDateString('en-IN', { weekday: 'short' })
+  return new Date(`${iso}T12:00:00`).toLocaleDateString(uiLocale(), { weekday: 'short' })
 }
 
 export function dayMonth(iso: string) {
-  return new Date(`${iso}T12:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
+  return new Date(`${iso}T12:00:00`).toLocaleDateString(uiLocale(), { day: 'numeric', month: 'short' })
 }
 
 export function placeLabel(p: { name: string; district?: string | null; state?: string | null }) {

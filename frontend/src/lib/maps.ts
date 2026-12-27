@@ -1,3 +1,4 @@
+import { uiLocale } from './i18n'
 const BASE = import.meta.env.VITE_API_BASE ?? ''
 
 export type FieldKey = 'temp' | 'wind' | 'rain' | 'cloud' | 'pressure'
@@ -165,4 +166,4 @@ export const compass = (u: number, v: number) => {
 }
 
 export const frameLabel = (iso: string) =>
-  new Date(iso).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' })
+  new Date(iso).toLocaleString(uiLocale(), { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' })

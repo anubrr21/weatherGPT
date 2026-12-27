@@ -1,14 +1,19 @@
-import { Download, BellRing, Compass, Gauge, Lock, MapPin, Plus, Send, Trash2, X } from 'lucide-react'
-import { useState } from 'react'
+import { Download, BellRing, CloudLightning, Compass, Gauge, Languages, LayoutGrid, Lock, MapPin, Plus, Send, Trash2, Volume2, VolumeX, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import FamilyPhones from './FamilyPhones'
 import { CROPS, ROLES, STAGES, addPlace, removePlace } from '../lib/profile'
 import type { DataMode } from '../lib/connection'
+import { setSkySound, useSkySound } from '../lib/ambience'
 import { askToInstall, useInstallMethod } from '../lib/install'
+import { LANGUAGES } from '../lib/languages'
 import { NOTICE_KINDS, sendTestNotice, type NotifyPrefs } from '../lib/notices'
 import { startTour } from '../lib/tour'
+import { addWidget, hasWidget, widgetStatus } from '../lib/widget'
 import type { Place, Profile } from '../lib/types'
 
 interface Props {
+  language: string
+  onLanguage: (code: string) => void
   profile: Profile
   current: Place | null
   onChange: (p: Profile) => void
@@ -21,8 +26,13 @@ interface Props {
   onClose: () => void
 }
 
-export default function ProfileSheet({ profile, current, onChange, prefs, onPrefsChange, dataMode, liteReason, onDataMode, onPickPlace, onClose }: Props) {
+export default function ProfileSheet({ language, onLanguage, profile, current, onChange, prefs, onPrefsChange, dataMode, liteReason, onDataMode, onPickPlace, onClose }: Props) {
   const installMethod = useInstallMethod()
+  const skySound = useSkySound()
+  const [widget, setWidget] = useState<{ placed: number; canAdd: boolean } | null>(null)
+  useEffect(() => {
+    if (hasWidget) void widgetStatus().then(setWidget)
+  }, [])
   const [testing, setTesting] = useState<string | null>(null)
   const toggleKind = (kind: NotifyPrefs['kinds'][number]) =>
     onPrefsChange({ ...prefs, kinds: prefs.kinds.includes(kind) ? prefs.kinds.filter((k) => k !== kind) : [...prefs.kinds, kind] })
@@ -53,6 +63,19 @@ export default function ProfileSheet({ profile, current, onChange, prefs, onPref
           >
             <Compass size={15} /> Take the guided tour
           </button>
+        </section>
+
+        <section>
+          <h3>
+            <Languages size={14} /> Language
+          </h3>
+          <div className="chips">
+            {LANGUAGES.map((l) => (
+              <button key={l.code} lang={l.code} className={language === l.code ? 'on' : ''} aria-pressed={language === l.code} onClick={() => onLanguage(l.code)}>
+                {l.native}
+              </button>
+            ))}
+          </div>
         </section>
 
         <section data-tour="role">
@@ -217,6 +240,36 @@ export default function ProfileSheet({ profile, current, onChange, prefs, onPref
             </button>
           </section>
         )}
+
+        {widget && (
+          <section className="living-sky">
+            <h3>
+              <LayoutGrid size={14} /> Home screen widget
+            </h3>
+            <p className="hint">See the weather, the next hours and official warnings on your home screen without opening the app.</p>
+            {widget.placed > 0 ? (
+              <p className="hint">The widget is on your home screen. It follows the place you choose here.</p>
+            ) : widget.canAdd ? (
+              <button className="add-btn wide" onClick={() => addWidget().then(() => window.setTimeout(() => void widgetStatus().then(setWidget), 4000))}>
+                <Plus size={15} /> Add the widget
+              </button>
+            ) : (
+              <p className="hint">Press and hold an empty spot on your home screen, choose Widgets, then WeatherGPT.</p>
+            )}
+          </section>
+        )}
+
+        <section className="living-sky">
+          <h3>
+            <CloudLightning size={14} /> Living sky
+          </h3>
+          <div className="chips">
+            <button className={skySound ? 'on' : ''} aria-pressed={skySound} onClick={() => setSkySound(!skySound)}>
+              {skySound ? <Volume2 size={13} /> : <VolumeX size={13} />} {skySound ? 'Weather sounds on' : 'Weather sounds off'}
+            </button>
+          </div>
+          <p className="hint">Hear rain, wind and thunder that match the sky on screen. Drag the hour ring to hear later today.</p>
+        </section>
 
         <FamilyPhones places={profile.places} current={current} />
 

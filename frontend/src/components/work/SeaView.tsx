@@ -1,3 +1,4 @@
+import { uiLocale } from '../../lib/i18n'
 import { Anchor, CalendarDays, LifeBuoy, Loader2, MessageSquareText, Moon, Phone, RefreshCw, Sunrise, Waves, Wind } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { savedAgo, withCache } from '../../lib/offline'
@@ -44,7 +45,7 @@ function TideChart({ hours }: { hours: SeaWorkspace['hours'] }) {
           <g key={p.time}>
             <line x1={x(k)} x2={x(k)} y1="0" y2={height} className="cy-chart-rule" />
             <text x={x(k) + 3} y={height + 13} className="cy-chart-day">
-              {new Date(`${p.time}:00`).toLocaleDateString('en-IN', { weekday: 'short' })}
+              {new Date(`${p.time}:00`).toLocaleDateString(uiLocale(), { weekday: 'short' })}
             </text>
           </g>
         ) : null,
@@ -228,7 +229,7 @@ export default function SeaView({ place, online, onAsk }: Props) {
             {ready.hours.map((h) => (
               <span key={h.time} title={`${h.time.replace('T', ' ')} · waves ${h.wave} m · gusts ${h.gust !== null ? Math.round(h.gust) : '–'} km/h${h.thunder ? ' · thunder' : ''}`}>
                 <i style={{ height: `${Math.min(100, ((h.wave ?? 0) / 3) * 100)}%`, background: COLORS[h.verdicts[boat]] }} />
-                {h.time.endsWith('T00:00') && <small>{new Date(`${h.time}:00`).toLocaleDateString('en-IN', { weekday: 'short' })}</small>}
+                {h.time.endsWith('T00:00') && <small>{new Date(`${h.time}:00`).toLocaleDateString(uiLocale(), { weekday: 'short' })}</small>}
               </span>
             ))}
           </div>

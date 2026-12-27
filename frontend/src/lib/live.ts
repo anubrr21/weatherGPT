@@ -72,6 +72,7 @@ export function useLiveAlerts(onAlert: (alert: LiveAlert) => void, onNotice?: (n
         try {
           const data = JSON.parse(event.data as string)
           if (data.type === 'alert') handler.current({ receivedAt: Date.now(), place: data.place, match: data.match, alert: data.alert })
+          else if (data.type === 'sky') window.dispatchEvent(new Event('weathergpt:sky'))
           else if (data.type === 'notice') noticeHandler.current?.(data.notice as Notice)
         } catch {
           return

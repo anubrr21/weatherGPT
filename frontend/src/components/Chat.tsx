@@ -165,7 +165,7 @@ export default function Chat({
               <ChevronDown size={20} />
             </button>
           )}
-          <button className="icon-btn" onClick={() => setHistoryOpen(true)} aria-label="Chat history" title="Chat history">
+          <button className="icon-btn" onClick={() => setHistoryOpen(true)} data-tour="history" aria-label="Chat history" title="Chat history">
             <PanelLeft size={19} />
           </button>
           <Logo size={40} className="chat-logo" />

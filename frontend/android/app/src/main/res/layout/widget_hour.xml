@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+    <TextView
+        android:id="@+id/hour_time"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:includeFontPadding="false"
+        android:textColor="#CCFFFFFF"
+        android:textSize="11sp"
+        android:text=""
+         />
+    <ImageView android:id="@+id/hour_icon" android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/widget_cloud" android:contentDescription="@null" android:layout_marginTop="3dp" />
+    <TextView
+        android:id="@+id/hour_temp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:includeFontPadding="false"
+        android:textColor="#FFFFFF"
+        android:textSize="13sp"
+        android:text=""
+        android:layout_marginTop="2dp" android:textStyle="bold" />
+    <TextView
+        android:id="@+id/hour_rain"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:includeFontPadding="false"
+        android:textColor="#9AD4FF"
+        android:textSize="10sp"
+        android:text=""
+        android:layout_marginTop="1dp" />
+</LinearLayout>
