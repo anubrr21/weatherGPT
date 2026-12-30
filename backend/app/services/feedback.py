@@ -1,6 +1,7 @@
 import logging
 import re
 from datetime import timedelta, timezone
+from html import escape
 from typing import Any
 
 import httpx
@@ -33,21 +34,37 @@ def mail_ready() -> bool:
 
 
 def compose(row: Feedback) -> dict[str, str]:
-    text = row.text or "No words, only a rating."
+    stars = "★" * row.stars + "☆" * (5 - row.stars)
+    text = row.text or "No words, only stars."
     when = row.created_at if row.created_at.tzinfo else row.created_at.replace(tzinfo=timezone.utc)
-    lines = [
-        "Hello,",
-        f"Someone gave WeatherGPT {row.stars} out of 5.",
-        text,
+    facts = [
+        ("Reply to", row.email or "Not given"),
+        ("Screen", row.page or "weather"),
+        ("Device", row.device),
+        ("Language", row.language),
+        ("Sent", when.astimezone(IST).strftime("%d %B %Y, %I:%M %p IST")),
     ]
-    if row.tags:
-        lines.append("They also picked: " + ", ".join(row.tags) + ".")
-    lines.append(
-        f"It was written on the {row.page or 'weather'} screen, on a {row.device.lower()}, "
-        f"with the app language set to {row.language}, on {when.astimezone(IST).strftime('%d %B %Y at %I:%M %p')}."
+    tags = ", ".join(row.tags or [])
+    lines = "".join(
+        f'<tr><td width="110" style="padding:9px 0;border-top:1px solid #e3e7f0;color:#5d6780">{escape(k)}</td>'
+        f'<td style="padding:9px 0;border-top:1px solid #e3e7f0;font-weight:600;word-break:break-word">{escape(v)}</td></tr>'
+        for k, v in facts
     )
-    lines.append("They left an address, so you can simply reply to this message." if row.email else "They did not leave an address to reply to.")
-    return {"subject": f"WeatherGPT feedback, {row.stars} out of 5", "text": "\n\n".join(lines)}
+    html = (
+        '<!doctype html><html><body style="margin:0;padding:0;background:#eef1f8">'
+        f'<div style="display:none;max-height:0;overflow:hidden">{escape(text[:140])}</div>'
+        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#eef1f8"><tr><td align="center" style="padding:28px 14px">'
+        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;font-family:\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif;color:#10182f">'
+        '<tr><td bgcolor="#0d1430" style="background:#0d1430;border-radius:20px 20px 0 0;padding:24px 32px;color:#ffffff;font-size:20px;font-weight:700">WeatherGPT <span style="font-weight:400;color:#ffb35c">feedback</span></td></tr>'
+        '<tr><td bgcolor="#ffffff" style="background:#ffffff;border-radius:0 0 20px 20px;padding:28px 32px">'
+        f'<p style="margin:0 0 12px;font-size:36px;line-height:42px;letter-spacing:4px;color:#f08a24">{stars}</p>'
+        f'<p style="margin:0 0 16px;font-size:19px;line-height:28px">{escape(text).replace(chr(10), "<br>")}</p>'
+        + (f'<p style="margin:0 0 16px;font-size:15px;line-height:23px;font-weight:600">{escape(tags)}</p>' if tags else "")
+        + f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:14px;line-height:21px">{lines}</table>'
+        '</td></tr><tr><td align="center" style="padding:16px;font-size:12px;color:#5d6780">Sent by the feedback form in WeatherGPT.</td></tr></table></td></tr></table></body></html>'
+    )
+    plain = "\n\n".join(part for part in (stars, text, tags, "\n".join(f"{k}: {v}" for k, v in facts)) if part)
+    return {"subject": f"{stars} feedback on WeatherGPT", "html": html, "text": plain}
 
 
 async def post_mail(row: Feedback) -> None:
@@ -57,6 +74,7 @@ async def post_mail(row: Feedback) -> None:
         "sender": {"name": s.mail_from_name, "email": s.mail_from_email.strip()},
         "to": [{"email": (s.feedback_to or s.mail_from_email).strip()}],
         "subject": mail["subject"],
+        "htmlContent": mail["html"],
         "textContent": mail["text"],
     }
     if row.email:

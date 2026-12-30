@@ -76,8 +76,8 @@ def test_feedback_is_saved_and_emailed(box):
     assert give(box, text="बहुत अच्छा <b>app</b>", tags=["Too slow", "made up"], email="a@b.in", page="maps", language="hi").json() == {"saved": True}
     [mail] = box.sent
     assert mail["to"] == [{"email": "owner@example.com"}] and mail["replyTo"] == {"email": "a@b.in"}
-    assert mail["subject"] == "WeatherGPT feedback, 4 out of 5" and "htmlContent" not in mail
-    assert "बहुत अच्छा <b>app</b>" in mail["textContent"] and "made up" not in mail["textContent"]
+    assert mail["subject"].startswith("★★★★☆")
+    assert "बहुत अच्छा &lt;b&gt;app" in mail["htmlContent"] and "made up" not in mail["htmlContent"]
     [row] = box.rows()
     assert row.sent_at is not None and row.email is None and row.tags == ["Too slow"]
 
