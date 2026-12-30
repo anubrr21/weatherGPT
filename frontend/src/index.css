@@ -4516,6 +4516,12 @@ html:not([lang='en']) .radar-head small {
   display: none;
 }
 
+@media (min-width: 1001px) {
+  .views {
+    justify-content: safe center;
+  }
+}
+
 .views button {
   flex: none;
   white-space: nowrap;
