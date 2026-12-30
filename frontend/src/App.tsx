@@ -20,6 +20,7 @@ import WorkView, { WORK_ICONS } from './components/work/WorkView'
 import { WORK_TABS } from './lib/work'
 import ProfileSheet from './components/ProfileSheet'
 import RadarGate from './components/RadarGate'
+import Feedback, { FeedbackLink } from './components/feedback/Feedback'
 import SkyReports from './components/reports/SkyReports'
 import SkyCanvas from './components/SkyCanvas'
 import SkyLife from './components/sky/SkyLife'
@@ -641,6 +642,8 @@ export default function App() {
             </>
           )}
 
+          {(view !== 'weather' || Boolean(fc && moment)) && <FeedbackLink />}
+
           <button className="ask-fab" onClick={() => setChatOpen(true)}>
             <MessageSquareText size={18} />
             Ask WeatherGPT
@@ -683,6 +686,8 @@ export default function App() {
         />
 
         {!(view === 'weather' && fc && moment) && <SkyReports card={false} reports={skyReports} place={place} online={connection.online} onChanged={refreshReports} />}
+
+        <Feedback page={view} questions={messages.length} language={language} quiet={touring || chatOpen || searchOpen || profileOpen || bellOpen} />
 
         <InstallPrompt ready={Boolean(fc) || Boolean(loadError)} hidden={touring || chatOpen || searchOpen || profileOpen || bellOpen} />
 

@@ -1,10 +1,11 @@
-import { Download, BellRing, CloudLightning, Compass, Gauge, Languages, LayoutGrid, Lock, MapPin, Plus, Send, Trash2, Volume2, VolumeX, X } from 'lucide-react'
+import { Download, BellRing, CloudLightning, Compass, Gauge, Languages, LayoutGrid, Lock, MapPin, MessageSquareHeart, Plus, Send, Trash2, Volume2, VolumeX, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import FamilyPhones from './FamilyPhones'
 import { CROPS, ROLES, STAGES, addPlace, removePlace } from '../lib/profile'
 import type { DataMode } from '../lib/connection'
 import { setSkySound, useSkySound } from '../lib/ambience'
 import { askToInstall, useInstallMethod } from '../lib/install'
+import { openFeedback } from '../lib/feedback'
 import { LANGUAGES } from '../lib/languages'
 import { NOTICE_KINDS, sendTestNotice, type NotifyPrefs } from '../lib/notices'
 import { startTour } from '../lib/tour'
@@ -62,6 +63,15 @@ export default function ProfileSheet({ language, onLanguage, profile, current, o
             }}
           >
             <Compass size={15} /> Take the guided tour
+          </button>
+          <button
+            className="add-btn wide"
+            onClick={() => {
+              onClose()
+              openFeedback()
+            }}
+          >
+            <MessageSquareHeart size={15} /> Give feedback
           </button>
         </section>
 

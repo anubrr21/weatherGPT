@@ -15,7 +15,7 @@ from app.services import alerts as alert_service
 from app.services import weather
 from app.services.http import get_retry
 from app.services.fanout import fanout
-from app.services import phone, smart
+from app.services import feedback, phone, smart
 from app.services.realtime import hub
 
 log = logging.getLogger("weathergpt.ingest")
@@ -232,6 +232,7 @@ JOBS: dict[str, tuple[Callable[[], Awaitable[tuple[int, int, str | None]]], Call
     "phone": (ingest_phone, lambda: get_settings().phone_poll_s),
     "cyclones": (ingest_cyclones, lambda: get_settings().cyclone_poll_s),
     "lightning": (ingest_lightning, lambda: get_settings().lightning_poll_s),
+    "feedback": (feedback.resend, lambda: get_settings().feedback_poll_s),
 }
 
 
