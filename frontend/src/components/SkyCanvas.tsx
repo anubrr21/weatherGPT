@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { STRIKE } from '../lib/ambience'
-import { rgb, skyGradient, type SkyState } from '../lib/sky'
+import { cloudShade, rgb, skyDim, skyGradient, type SkyState } from '../lib/sky'
 
 interface Cloud {
   x: number
@@ -82,6 +82,12 @@ export default function SkyCanvas({ target, lite = false }: { target: SkyState |
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const targetRef = useRef<SkyState | null>(target)
   targetRef.current = target
+  const light = target ? skyDim(target) < 0.95 : false
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('lit-sky', light)
+    return () => document.documentElement.classList.remove('lit-sky')
+  }, [light])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -253,15 +259,13 @@ export default function SkyCanvas({ target, lite = false }: { target: SkyState |
 
       const drift = (8 + s.windSpeed * 1.4) * (s.windX >= 0 ? 1 : -1) * Math.max(Math.abs(s.windX), 0.35)
       const visible = Math.round(clouds.length * Math.min(s.cloud * 1.1, 1))
-      const lit = Math.max(s.sun, 0)
       for (let i = 0; i < visible; i++) {
         const c = clouds[i]
         c.x += drift * dt * (0.5 + c.layer * 0.35)
         const span = c.r * 3
         if (c.x > w + span) c.x = -span
         if (c.x < -span) c.x = w + span
-        const base = s.rain > 0.3 ? 70 + lit * 60 : 140 + lit * 110
-        const shade = Math.min(base + c.layer * 12, 255)
+        const shade = cloudShade(s, c.layer)
         const alpha = (0.35 + c.layer * 0.18) * (0.6 + s.cloud * 0.4)
         const sprite = paintCloud(c, Math.round(shade / 3) * 3, Math.round(alpha * 40) / 40)
         const half = c.r * 2.5
@@ -345,6 +349,14 @@ export default function SkyCanvas({ target, lite = false }: { target: SkyState |
       vignette.addColorStop(1, 'rgba(5,8,18,0.65)')
       ctx.fillStyle = vignette
       ctx.fillRect(0, 0, w, h)
+
+      const dim = skyDim(s)
+      if (dim < 1) {
+        ctx.globalCompositeOperation = 'multiply'
+        ctx.fillStyle = rgb([dim * 240, dim * 252, Math.min(dim * 285, 255)])
+        ctx.fillRect(0, 0, w, h)
+        ctx.globalCompositeOperation = 'source-over'
+      }
 
       if (reduced) timer = window.setTimeout(() => (raf = requestAnimationFrame(frame)), 400)
       else raf = requestAnimationFrame(frame)

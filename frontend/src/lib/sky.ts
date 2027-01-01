@@ -114,6 +114,21 @@ const grey = (c: RGB, k: number): RGB => {
 }
 export const rgb = (c: RGB, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`
 
+const luma = (c: RGB) => c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11
+const READABLE = 98
+
+export const cloudShade = (s: SkyState, layer: number) => Math.min((s.rain > 0.3 ? 70 + Math.max(s.sun, 0) * 60 : 140 + Math.max(s.sun, 0) * 110) + layer * 12, 255)
+
+export function skyGlare(s: SkyState) {
+  const [top, bottom] = skyGradient(s)
+  const base = Math.max(luma(top), luma(bottom) * 0.9)
+  const cloud = Math.min(s.cloud * 1.1, 1) * 16 >= 0.5 ? cloudShade(s, 2) : 0
+  const fog = s.fog > 0.02 ? base + (215 - base) * Math.min(s.fog * 0.55, 1) : 0
+  return Math.max(base, cloud, fog)
+}
+
+export const skyDim = (s: SkyState) => Math.min(1, READABLE / skyGlare(s))
+
 const NIGHT: [RGB, RGB] = [[6, 10, 28], [20, 30, 62]]
 const TWILIGHT: [RGB, RGB] = [[40, 48, 102], [255, 140, 90]]
 const DAY: [RGB, RGB] = [[36, 104, 196], [150, 205, 240]]

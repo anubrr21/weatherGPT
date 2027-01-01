@@ -1,7 +1,7 @@
 :root {
   --ink: #f4f6fb;
   --ink-2: rgba(236, 241, 250, 0.72);
-  --ink-3: rgba(226, 232, 245, 0.5);
+  --ink-3: rgba(226, 232, 245, 0.58);
   --glass: rgba(12, 18, 34, 0.42);
   --glass-strong: rgba(9, 13, 26, 0.78);
   --line: rgba(255, 255, 255, 0.12);
@@ -83,6 +83,19 @@ button:disabled {
   position: fixed;
   inset: 0;
   display: flex;
+}
+
+.lit-sky {
+  --ink-2: rgba(240, 244, 252, 0.94);
+  --ink-3: rgba(236, 240, 250, 0.88);
+}
+
+.lit-sky .farm-crop {
+  background: rgba(10, 44, 38, 0.72);
+}
+
+.lit-sky .views {
+  background: rgba(12, 18, 34, 0.5);
 }
 
 .sky-canvas {
