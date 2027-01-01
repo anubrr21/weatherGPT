@@ -42,6 +42,11 @@ class Settings(BaseSettings):
     twilio_auth_token: str = ""
     twilio_from: str = ""
     public_base_url: str = ""
+    brevo_api_key: str = ""
+    mail_from_email: str = ""
+    mail_from_name: str = "WeatherGPT"
+    feedback_to: str = ""
+    feedback_poll_s: int = 600
     phone_poll_s: int = 600
     cyclone_poll_s: int = 900
     lightning_poll_s: int = 120

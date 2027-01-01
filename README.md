@@ -147,6 +147,8 @@ npm run android:run
 
 This builds the web app, syncs the Capacitor project and installs the debug APK on a connected phone. It includes a resizable home screen widget with the weather now, the next hours and official warnings. Push notifications need your own `google-services.json` and a Firebase service account.
 
+Feedback: people can rate the app and write a message from the profile or the end of any screen. Each one is stored and emailed to the owner when `BREVO_API_KEY` and `MAIL_FROM_EMAIL` are set (`FEEDBACK_TO` changes the recipient); emails that fail are sent again later.
+
 ## Optional data
 
 The app runs without these; the features that need them say so when the data is missing.

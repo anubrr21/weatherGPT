@@ -1,0 +1,138 @@
+.fb-foot {
+  margin: 26px 0 0;
+  text-align: center;
+}
+
+.fb-foot button,
+.fb-later {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  color: var(--ink-3);
+  font-size: 13px;
+  transition: color 0.2s, background 0.2s;
+}
+
+.fb-foot button:hover,
+.fb-later:hover {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.fb-later {
+  margin-top: 8px;
+}
+
+.fb-stars {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+}
+
+.fb-stars button {
+  width: 56px;
+  height: 56px;
+  padding: 7px;
+  border-radius: 14px;
+}
+
+.fb-stars svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: transparent;
+  stroke: var(--ink-3);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  transition: fill 0.15s, stroke 0.15s, transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.fb-stars .on svg {
+  fill: #ffb35c;
+  stroke: #ffb35c;
+  transform: scale(1.06);
+  filter: drop-shadow(0 0 10px rgba(255, 160, 70, 0.5));
+}
+
+.fb-stars button:active svg {
+  transform: scale(0.88);
+}
+
+.fb-mood {
+  min-height: 1.6em;
+  margin: 4px 0 6px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.fb-rest {
+  display: grid;
+  gap: 14px;
+  text-align: start;
+}
+
+.fb-rest .chips {
+  justify-content: center;
+}
+
+.fb-rest label:not(.fb-check) {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.fb-rest textarea,
+.fb-rest input[type='email'] {
+  width: 100%;
+  padding: 11px 13px;
+  border-radius: 14px;
+  border: 1px solid var(--line-2);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.fb-check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+
+.fb-check input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--accent);
+}
+
+.fb-rest .sky-error,
+.fb-rest .sky-privacy {
+  margin: 0;
+  text-align: center;
+}
+
+.fb-ok {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 26px 0 14px;
+}
+
+.fb-ok > span {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #7fe3c4, #2bc4b6);
+  color: #05201c;
+}
